@@ -139,15 +139,3 @@ class ChargingSessionBase(ABC):
         return battery_capacity*(target_level-start_level)/100
 
 
-# Class method
-print(ChargingSessionBase.get_valid_statuses())
-
-print(ChargingSessionBase.is_valid_status("charging"))
-
-# Static method
-print(ChargingSessionBase.validate_battery_level(75))
-
-# Enerji hesabı
-print(ChargingSessionBase.calculate_energy(60, 20, 80))
-
-# Sonuç: 36.0 kWh
