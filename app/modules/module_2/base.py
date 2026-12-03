@@ -12,15 +12,19 @@ class SarjOturumuTemel(ABC):
         if not isinstance(oturum_id, str) or not oturum_id.strip():
             raise ValueError("Oturum kimliği boş olamaz")
         self._oturum_id = oturum_id.strip()
+                     
         if not isinstance(arac_id, str) or not arac_id.strip():
             raise ValueError("Araç kimliği boş olamaz")
+            
         self._arac_id = arac_id.strip()
         self.istasyon_adi = istasyon_adi
         self.oturum_tarihi = oturum_tarihi
         self.batarya_seviyesi_dogrula(baslangic_seviyesi)
         self.batarya_seviyesi_dogrula(hedef_seviye)
+                     
         if hedef_seviye <= baslangic_seviyesi:
             raise ValueError("Hedef değer başlangıç değerinden büyük olmalıdır")
+            
         self._baslangic_seviyesi = baslangic_seviyesi
         self._hedef_seviye = hedef_seviye
         self._durum = "planlandi"
@@ -131,8 +135,10 @@ class SarjOturumuTemel(ABC):
             raise ValueError("Batarya kapasitesi sayısal olmalıdır")
         if batarya_kapasitesi <= 0:
             raise ValueError("Batarya kapasitesi 0'dan büyük olmalıdır")
+            
         SarjOturumuTemel.batarya_seviyesi_dogrula(baslangic_seviyesi)
         SarjOturumuTemel.batarya_seviyesi_dogrula(hedef_seviye)
+        
         if hedef_seviye <= baslangic_seviyesi:
             raise ValueError("Hedef seviye başlangıç seviyesinden büyük olmalıdır")
         return batarya_kapasitesi * (hedef_seviye - baslangic_seviyesi) / 100
