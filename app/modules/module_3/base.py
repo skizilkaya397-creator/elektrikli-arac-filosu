@@ -25,7 +25,6 @@ class SeferTemeli(ABC):
     def sefer_id(self):
         return self._sefer_id
 
-    # Sefer kimliğinin boş olmayan bir metin olduğunu kontrol eder.
     @sefer_id.setter
     def sefer_id(self, deger):
         if not isinstance(deger, str):
@@ -65,7 +64,6 @@ class SeferTemeli(ABC):
     def mesafe_km(self):
         return self._mesafe_km
 
-    # Sefer mesafesinin sıfırdan büyük bir sayı olduğunu kontrol eder.
     @mesafe_km.setter
     def mesafe_km(self, deger):
         if isinstance(deger, bool):
@@ -76,12 +74,10 @@ class SeferTemeli(ABC):
             raise SeferHatasi("mesafe_km sifirdan buyuk olmalidir.")
         self._mesafe_km = deger
 
-    # Sefer tarihini döndürür.
     @property
     def sefer_tarihi(self):
         return self._sefer_tarihi
 
-    # Sefer tarihinin boş olmadığını kontrol eder.
     @sefer_tarihi.setter
     def sefer_tarihi(self, deger):
         if deger is None:
@@ -90,7 +86,6 @@ class SeferTemeli(ABC):
             raise SeferHatasi("sefer_tarihi bos metin olamaz.")
         self._sefer_tarihi = deger
 
-    # Seferin güncel durumunu döndürür.
     @property
     def durum(self):
         return self._durum
