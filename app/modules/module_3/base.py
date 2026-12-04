@@ -1,10 +1,7 @@
 from abc import ABC, abstractmethod
 
-
-# Sefer modülünde oluşan hataları temsil eden istisna sınıfı.
 class SeferHatasi(Exception):
     pass
-
 
 GECERLI_DURUMLAR = ("planlandi", "aktif", "tamamlandi", "iptal_edildi")
 
@@ -15,10 +12,7 @@ IZINLI_GECISLER = {
     "iptal_edildi": set(),
 }
 
-
-# Tüm sefer türlerinin ortak özelliklerini ve zorunlu metotlarını tanımlayan temel sınıf.
 class SeferTemeli(ABC):
-    # Sefer nesnesini temel bilgilerle başlatır ve doğrulama kurallarını uygular.
     def __init__(self, sefer_id, arac_id, surucu_adi, mesafe_km, sefer_tarihi, durum="planlandi"):
         self.sefer_id = sefer_id
         self.arac_id = arac_id
@@ -26,8 +20,7 @@ class SeferTemeli(ABC):
         self.mesafe_km = mesafe_km
         self.sefer_tarihi = sefer_tarihi
         self.durum = durum
-
-    # Sefer kimliğini döndürür.
+        
     @property
     def sefer_id(self):
         return self._sefer_id
@@ -42,12 +35,10 @@ class SeferTemeli(ABC):
             raise SeferHatasi("sefer_id bos olamaz.")
         self._sefer_id = temiz_deger
 
-    # Seferde kullanılan aracın kimliğini döndürür.
     @property
     def arac_id(self):
         return self._arac_id
 
-    # Araç kimliğinin boş olmayan bir metin olduğunu kontrol eder.
     @arac_id.setter
     def arac_id(self, deger):
         if not isinstance(deger, str):
@@ -57,12 +48,10 @@ class SeferTemeli(ABC):
             raise SeferHatasi("arac_id bos olamaz.")
         self._arac_id = temiz_deger
 
-    # Seferi kullanan sürücünün adını döndürür.
     @property
     def surucu_adi(self):
         return self._surucu_adi
 
-    # Sürücü adının boş olmayan bir metin olduğunu kontrol eder.
     @surucu_adi.setter
     def surucu_adi(self, deger):
         if not isinstance(deger, str):
@@ -72,7 +61,6 @@ class SeferTemeli(ABC):
             raise SeferHatasi("surucu_adi bos olamaz.")
         self._surucu_adi = temiz_deger
 
-    # Sefer mesafesini kilometre cinsinden döndürür.
     @property
     def mesafe_km(self):
         return self._mesafe_km
@@ -107,7 +95,6 @@ class SeferTemeli(ABC):
     def durum(self):
         return self._durum
 
-    # Yeni durumun geçerli olduğunu ve mevcut durumdan geçişe izin verildiğini kontrol eder.
     @durum.setter
     def durum(self, yeni_durum):
         if yeni_durum not in GECERLI_DURUMLAR:
@@ -121,17 +108,14 @@ class SeferTemeli(ABC):
                 )
         self._durum = yeni_durum
 
-    # Sefer türüne göre batarya tüketimini hesaplamak için alt sınıfların ezmesi gereken metot.
     @abstractmethod
     def batarya_tuketimi_hesapla(self):
         pass
 
-    # Sefer türüne göre tahmini süreyi dakika cinsinden hesaplamak için alt sınıfların ezmesi gereken metot.
     @abstractmethod
     def tahmini_sure_dakika(self):
         pass
 
-    # Seferin temel bilgilerini anlaşılır bir özet metin olarak döndürür.
     def ozet_bilgi(self):
         return (
             f"Sefer [{self.sefer_id}] | Arac: {self.arac_id} | "
