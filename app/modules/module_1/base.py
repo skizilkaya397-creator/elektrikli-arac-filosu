@@ -7,6 +7,7 @@ class AracTemel(ABC):
         self.batarya_kapasitesi=batarya_kapasitesi
         self.batarya_seviyesi=batarya_seviyesi
         self.arac_durumu=arac_durumu
+        
     @property
     def arac_id(self):
         return self._arac_id
@@ -15,6 +16,7 @@ class AracTemel(ABC):
         if type(yeni) is not int or yeni<=0:
             raise ValueError("araç id si pozitif tam sayı olmalı")
         self._arac_id=yeni
+        
     @property
     def plaka(self):
         return self._plaka
@@ -23,6 +25,7 @@ class AracTemel(ABC):
         if not isinstance(yeni,str) or not yeni.strip():
             raise ValueError("plaka boş olmayan bir metin olmalı")
         self._plaka=yeni.strip()
+        
     @property
     def model(self):
         return self._model 
@@ -31,6 +34,7 @@ class AracTemel(ABC):
         if not isinstance(yeni,str) or not yeni.strip():
             raise ValueError("model boş olmayan bir metin olmalı")
         self._model=yeni.strip()
+        
     @property
     def batarya_seviyesi(self):
         return self._batarya_seviyesi
@@ -39,6 +43,7 @@ class AracTemel(ABC):
         if type(yeni) is not int or not 0<=yeni<=100:
             raise ValueError("batarya seviyesi 0-100 arasında olmalı")
         self._batarya_seviyesi=yeni
+        
     @property
     def batarya_kapasitesi(self):
         return self._batarya_kapasitesi
@@ -47,6 +52,7 @@ class AracTemel(ABC):
         if type(deger) is not int or deger<=0:
             raise ValueError("batarya kapasitesi pozitif tam sayı olmalı") 
         self._batarya_kapasitesi=deger
+        
     @property
     def arac_durumu(self):
         return self._arac_durumu
@@ -56,6 +62,7 @@ class AracTemel(ABC):
         if durum not in durumlar:
             raise ValueError("girilen durum degeri yanlis")
         self._arac_durumu=durum
+        
     @abstractmethod
     def menzil_hesapla(self): #batarya kapasitesi ve seviyesini kullanacak,tahmini menzili km cinsinden hesaplayacak
         pass
