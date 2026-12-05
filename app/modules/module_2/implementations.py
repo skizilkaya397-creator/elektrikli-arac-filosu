@@ -2,6 +2,8 @@ from .base import SarjOturumuTemel
 
 class YavasSarjOturumu(SarjOturumuTemel):
 
+    GECE_INDIRIM_ORANI = 0.10
+
     def __init__(self,oturum_id,arac_id,
                 istasyon_adi,oturum_tarihi,
                 baslangic_seviyesi,hedef_seviye,
@@ -10,48 +12,10 @@ class YavasSarjOturumu(SarjOturumuTemel):
 
         super().__init__(oturum_id,arac_id,
                 istasyon_adi,oturum_tarihi,
-                baslangic_seviyesi,hedef_seviye)
+                baslangic_seviyesi,hedef_seviye,
+                batarya_kapasitesi,sarj_gucu,birim_fiyat)
 
-        self.batarya_kapasitesi=batarya_kapasitesi
-        self.sarj_gucu=sarj_gucu
-        self.birim_fiyat=birim_fiyat
         self.gece_tarifesi=gece_tarifesi
-
-    @property
-    def batarya_kapasitesi(self):
-        return self._batarya_kapasitesi
-
-    @batarya_kapasitesi.setter
-    def batarya_kapasitesi(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Batarya kapasitesi sayısal olmalı")
-        if deger<=0:
-            raise ValueError("Batarya kapasitesi 0'dan büyük olmalı")
-        self._batarya_kapasitesi=deger
-
-    @property
-    def sarj_gucu(self):
-        return self._sarj_gucu
-
-    @sarj_gucu.setter
-    def sarj_gucu(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Şarjın gücü sayısal olmalı")
-        if deger<=0:
-            raise ValueError("Şarjın gücü 0'dan büyük olmalı")
-        self._sarj_gucu=deger
-
-    @property
-    def birim_fiyat(self):
-        return self._birim_fiyat
-
-    @birim_fiyat.setter
-    def birim_fiyat(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Birim fiyatı sayısal olmalı")
-        if deger<0:
-            raise ValueError("Birim fiyatı negatif olamaz")
-        self._birim_fiyat=deger
 
     @property
     def gece_tarifesi(self):
@@ -73,7 +37,7 @@ class YavasSarjOturumu(SarjOturumuTemel):
             self.baslangic_seviyesi,self.hedef_seviye)
         maliyet=enerji * self.birim_fiyat
         if self.gece_tarifesi:
-            return maliyet - maliyet * 0.10
+            return maliyet - maliyet * YavasSarjOturumu.GECE_INDIRIM_ORANI
         return maliyet
 
 
@@ -83,51 +47,14 @@ class HizliSarjOturumu(SarjOturumuTemel):
                 istasyon_adi,oturum_tarihi,
                 baslangic_seviyesi,hedef_seviye,
                 batarya_kapasitesi,sarj_gucu,
-                birim_fiyat):
+                birim_fiyat,ek_hizmet):
         
         super().__init__(oturum_id,arac_id,
                 istasyon_adi,oturum_tarihi,
-                baslangic_seviyesi,hedef_seviye)
-        self.batarya_kapasitesi=batarya_kapasitesi
-        self.sarj_gucu=sarj_gucu
-        self.birim_fiyat=birim_fiyat
-        self.ek_hizmet=20
+                baslangic_seviyesi,hedef_seviye,
+                batarya_kapasitesi,sarj_gucu,birim_fiyat)
 
-    @property
-    def batarya_kapasitesi(self):
-        return self._batarya_kapasitesi
-    
-    @batarya_kapasitesi.setter
-    def batarya_kapasitesi(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Batarya kapasitesi sayısal olmalı")
-        if deger<=0:
-            raise ValueError("Batraya kapasitesi 0'dan büyük olmalı")
-        self._batarya_kapasitesi=deger
-    
-    @property
-    def sarj_gucu(self):
-        return self._sarj_gucu
-    
-    @sarj_gucu.setter
-    def sarj_gucu(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Şarjın gücü sayısal olmalı")
-        if deger<=0:
-            raise ValueError("Şarjın gücü 0'dan büyük olmalı")
-        self._sarj_gucu=deger
-    
-    @property
-    def birim_fiyat(self):
-        return self._birim_fiyat
-    
-    @birim_fiyat.setter
-    def birim_fiyat(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Birim fiyatı sayısal olmalı")
-        if deger<0:
-            raise ValueError("Birim fiyatı negatif olamaz")
-        self._birim_fiyat=deger
+        self.ek_hizmet=ek_hizmet
 
     @property
     def ek_hizmet(self):
@@ -162,48 +89,10 @@ class GunesEnerjiliSarjOturumu(SarjOturumuTemel):
         
         super().__init__(oturum_id,arac_id,
                 istasyon_adi,oturum_tarihi,
-                baslangic_seviyesi,hedef_seviye)
+                baslangic_seviyesi,hedef_seviye,
+                batarya_kapasitesi,sarj_gucu,birim_fiyat)
         
-        self.batarya_kapasitesi=batarya_kapasitesi
-        self.sarj_gucu=sarj_gucu
-        self.birim_fiyat=birim_fiyat
         self.gunes_enerjisi_orani=gunes_enerjisi_orani
-
-    @property
-    def batarya_kapasitesi(self):
-        return self._batarya_kapasitesi
-    
-    @batarya_kapasitesi.setter
-    def batarya_kapasitesi(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Batarya kapasitesi sayısal olmalı")
-        if deger<=0:
-            raise ValueError("Batraya kapasitesi 0'dan büyük olmalı")
-        self._batarya_kapasitesi=deger
-    
-    @property
-    def sarj_gucu(self):
-        return self._sarj_gucu
-    
-    @sarj_gucu.setter
-    def sarj_gucu(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Şarjın gücü sayısal olmalı")
-        if deger<=0:
-            raise ValueError("Şarjın gücü 0'dan büyük olmalı")
-        self._sarj_gucu=deger
-    
-    @property
-    def birim_fiyat(self):
-        return self._birim_fiyat
-    
-    @birim_fiyat.setter
-    def birim_fiyat(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Birim fiyatı sayısal olmalı")
-        if deger<0:
-            raise ValueError("Birim fiyatı negatif olamaz")
-        self._birim_fiyat=deger
 
     @property
     def gunes_enerjisi_orani(self):
@@ -227,3 +116,69 @@ class GunesEnerjiliSarjOturumu(SarjOturumuTemel):
             self.baslangic_seviyesi,self.hedef_seviye)
         sebeke_enerjisi= enerji * ((100-self.gunes_enerjisi_orani)/100)
         return sebeke_enerjisi * self.birim_fiyat
+
+class SarjOturumuServisi:
+
+    def __init__(self,repository):
+        self.repository=repository
+
+    def oturum_baslat(self,oturum_id):
+        oturum=self.repository.oturum_bul(oturum_id)
+        oturum.oturumu_baslat()
+
+    def oturum_tamamla(self,oturum_id):
+        oturum=self.repository.oturum_bul(oturum_id)
+        oturum.oturumu_tamamla()
+
+    def oturum_iptal_et(self,oturum_id):
+        oturum=self.repository.oturum_bul(oturum_id)
+        oturum.oturumu_iptal_et()
+
+    def sure_hesapla(self,oturum_id):
+        oturum=self.repository.oturum_bul(oturum_id)
+        return oturum.sure_hesapla()
+
+    def maliyet_hesapla(self,oturum_id):
+        oturum=self.repository.oturum_bul(oturum_id)
+        return oturum.maliyet_hesapla()
+
+    def arac_gecmisini_getir(self,arac_id):
+        oturumlar=self.repository.araca_gore_listele(arac_id)
+        return oturumlar
+
+    def oturum_planla(self,oturum):
+        self.repository.oturum_ekle(oturum)
+
+
+
+if __name__ == "__main__":
+
+    from datetime import datetime
+
+    yavas = YavasSarjOturumu(
+        "OT001", "ARAC001", "Hitit İstasyonu",
+        datetime(2026, 12, 5, 14, 0),
+        20, 80, 60, 11, 3.5, True
+    )
+
+    hizli = HizliSarjOturumu(
+        "OT002", "ARAC002", "Merkez İstasyonu",
+        datetime(2026, 12, 5, 15, 0),
+        30, 80, 80, 100, 3.5, 20
+    )
+
+    gunes = GunesEnerjiliSarjOturumu(
+        "OT003", "ARAC003", "Güneş İstasyonu",
+        datetime(2026, 12, 5, 16, 0),
+        10, 90, 70, 22, 3.5, 60
+    )
+
+    oturumlar = [yavas, hizli, gunes]
+
+    for oturum in oturumlar:
+        print("\nOturum:", oturum.oturum_id)
+        print("Durum:", oturum.durum)
+        print("Süre:", oturum.sure_hesapla(), "dakika")
+        print("Maliyet:", oturum.maliyet_hesapla(), "TL")
+
+    print("\nÜç şarj türü de başarıyla oluşturuldu!")
