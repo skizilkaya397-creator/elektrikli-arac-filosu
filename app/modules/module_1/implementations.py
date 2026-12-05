@@ -1,9 +1,8 @@
 class ElektrikliAraba(AracTemel):
     def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,koltuk_sayisi,km_basina_tuketim):
-        super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu)
+        super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,km_basina_tuketim)
         self.koltuk_sayisi=koltuk_sayisi
-        self.km_basina_tuketim=km_basina_tuketim
-
+        
     @property
     def koltuk_sayisi(self):
         return self._koltuk_sayisi
@@ -20,10 +19,9 @@ class ElektrikliAraba(AracTemel):
     
 class ElektrikliVan(AracTemel):
     def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,yuk_kapasitesi,km_basina_tuketim):
-        super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu)
+        super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,km_basina_tuketim)
         self.yuk_kapasitesi=yuk_kapasitesi
-        self.km_basina_tuketim=km_basina_tuketim
-
+        
     @property
     def yuk_kapasitesi(self):
         return self._yuk_kapasitesi
@@ -40,10 +38,9 @@ class ElektrikliVan(AracTemel):
     
 class ElektrikliMinibus(AracTemel):
     def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,yolcu_kapasitesi,km_basina_tuketim):
-        super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu)
+        super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,km_basina_tuketim)
         self.yolcu_kapasitesi=yolcu_kapasitesi
-        self.km_basina_tuketim=km_basina_tuketim
-
+        
     @property
     def yolcu_kapasitesi(self):
         return self._yolcu_kapasitesi
