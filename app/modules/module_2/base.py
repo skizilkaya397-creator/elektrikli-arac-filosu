@@ -6,8 +6,9 @@ class SarjOturumuTemel(ABC):
     GECERLI_DURUMLAR = ("planlandi", "sarj_ediliyor", "tamamlandi", "iptal_edildi")
 
     def __init__(self, oturum_id, arac_id,
-                 istasyon_adi, oturum_tarihi,
-                 baslangic_seviyesi, hedef_seviye):
+                istasyon_adi, oturum_tarihi,
+                baslangic_seviyesi, hedef_seviye,
+                batarya_kapasitesi, sarj_gucu, birim_fiyat):
 
         if not isinstance(oturum_id, str) or not oturum_id.strip():
             raise ValueError("Oturum kimliği boş olamaz")
@@ -21,6 +22,9 @@ class SarjOturumuTemel(ABC):
         self.oturum_tarihi = oturum_tarihi
         self.batarya_seviyesi_dogrula(baslangic_seviyesi)
         self.batarya_seviyesi_dogrula(hedef_seviye)
+        self.batarya_kapasitesi = batarya_kapasitesi
+        self.sarj_gucu = sarj_gucu
+        self.birim_fiyat = birim_fiyat
                      
         if hedef_seviye <= baslangic_seviyesi:
             raise ValueError("Hedef değer başlangıç değerinden büyük olmalıdır")
@@ -88,6 +92,41 @@ class SarjOturumuTemel(ABC):
     @property
     def durum(self):
         return self._durum
+    @property
+    def batarya_kapasitesi(self):
+        return self._batarya_kapasitesi
+
+    @batarya_kapasitesi.setter
+    def batarya_kapasitesi(self,deger):
+        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
+            raise ValueError("Batarya kapasitesi sayısal olmalı")
+        if deger<=0:
+            raise ValueError("Batarya kapasitesi 0'dan büyük olmalı")
+        self._batarya_kapasitesi=deger
+
+    @property
+    def sarj_gucu(self):
+        return self._sarj_gucu
+
+    @sarj_gucu.setter
+    def sarj_gucu(self,deger):
+        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
+            raise ValueError("Şarjın gücü sayısal olmalı")
+        if deger<=0:
+            raise ValueError("Şarjın gücü 0'dan büyük olmalı")
+        self._sarj_gucu=deger
+
+    @property
+    def birim_fiyat(self):
+        return self._birim_fiyat
+
+    @birim_fiyat.setter
+    def birim_fiyat(self,deger):
+        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
+            raise ValueError("Birim fiyatı sayısal olmalı")
+        if deger<0:
+            raise ValueError("Birim fiyatı negatif olamaz")
+        self._birim_fiyat=deger
 
     def oturumu_baslat(self):
         if self._durum != "planlandi":
