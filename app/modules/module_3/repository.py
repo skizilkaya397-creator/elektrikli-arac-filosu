@@ -18,3 +18,38 @@ class SeferDeposu:
             raise SeferHatasi("Bu sefer_id zaten kayitli: " + sefer.sefer_id)
         self._seferler.append(sefer)
         return sefer
+    def id_ile_bul(self, sefer_id):
+        if not isinstance(sefer_id, str):
+            return None
+        aranan_id = sefer_id.strip()
+        for sefer in self._seferler:
+            if sefer.sefer_id == aranan_id:
+                return sefer
+        return None
+
+    def id_ile_sil(self, sefer_id):
+        silinecek = self.id_ile_bul(sefer_id)
+        if silinecek is None:
+            raise SeferHatasi("Silinecek sefer bulunamadi: " + str(sefer_id))
+        self._seferler.remove(silinecek)
+        return True
+
+    def araca_gore_getir(self, arac_id):
+        if not isinstance(arac_id, str) or arac_id.strip() == "":
+            raise SeferHatasi("arac_id bos olmayan metin olmalidir.")
+        aranan_arac = arac_id.strip()
+        bulunanlar = []
+        for sefer in self._seferler:
+            if sefer.arac_id == aranan_arac:
+                bulunanlar.append(sefer)
+        return bulunanlar
+
+    def surucuye_gore_getir(self, surucu_adi):
+        if not isinstance(surucu_adi, str) or surucu_adi.strip() == "":
+            raise SeferHatasi("surucu_adi bos olmayan metin olmalidir.")
+        aranan_surucu = surucu_adi.strip().lower()
+        bulunanlar = []
+        for sefer in self._seferler:
+            if sefer.surucu_adi.lower() == aranan_surucu:
+                bulunanlar.append(sefer)
+        return bulunanlar

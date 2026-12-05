@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 class SeferHatasi(Exception):
     pass
 
+
 GECERLI_DURUMLAR = ("planlandi", "aktif", "tamamlandi", "iptal_edildi")
 
 IZINLI_GECISLER = {
@@ -12,6 +13,7 @@ IZINLI_GECISLER = {
     "iptal_edildi": set(),
 }
 
+
 class SeferTemeli(ABC):
     def __init__(self, sefer_id, arac_id, surucu_adi, mesafe_km, sefer_tarihi, durum="planlandi"):
         self.sefer_id = sefer_id
@@ -20,7 +22,7 @@ class SeferTemeli(ABC):
         self.mesafe_km = mesafe_km
         self.sefer_tarihi = sefer_tarihi
         self.durum = durum
-        
+
     @property
     def sefer_id(self):
         return self._sefer_id
@@ -46,7 +48,6 @@ class SeferTemeli(ABC):
         if temiz_deger == "":
             raise SeferHatasi("arac_id bos olamaz.")
         self._arac_id = temiz_deger
-
     @property
     def surucu_adi(self):
         return self._surucu_adi
