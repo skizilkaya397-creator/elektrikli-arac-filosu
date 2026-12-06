@@ -53,3 +53,32 @@ class SeferDeposu:
             if sefer.surucu_adi.lower() == aranan_surucu:
                 bulunanlar.append(sefer)
         return bulunanlar
+    def duruma_gore_getir(self, durum):
+        if not isinstance(durum, str) or durum not in GECERLI_DURUMLAR:
+            raise SeferHatasi("Gecersiz durum degeri: " + str(durum))
+        bulunanlar = []
+        for sefer in self._seferler:
+            if sefer.durum == durum:
+                bulunanlar.append(sefer)
+        return bulunanlar
+
+    def tarihe_gore_getir(self, sefer_tarihi):
+        if not isinstance(sefer_tarihi, str) or sefer_tarihi.strip() == "":
+            raise SeferHatasi("sefer_tarihi bos olmayan metin olmalidir.")
+        aranan_tarih = sefer_tarihi.strip()
+        bulunanlar = []
+        for sefer in self._seferler:
+            if sefer.sefer_tarihi == aranan_tarih:
+                bulunanlar.append(sefer)
+        return bulunanlar
+
+    def durum_ozeti(self):
+        ozet = {}
+        for durum in GECERLI_DURUMLAR:
+            ozet[durum] = 0
+        for sefer in self._seferler:
+            ozet[sefer.durum] = ozet[sefer.durum] + 1
+        return ozet
+
+    def temizle(self):
+        self._seferler.clear()
