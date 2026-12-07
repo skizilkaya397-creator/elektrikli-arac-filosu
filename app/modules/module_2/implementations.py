@@ -101,7 +101,7 @@ class GunesEnerjiliSarjOturumu(SarjOturumuTemel):
     @gunes_enerjisi_orani.setter
     def gunes_enerjisi_orani(self,deger):
         if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("Güneş enejisi oranı sayısal olmalı")
+            raise ValueError("Güneş enerjisi oranı sayısal olmalı")
         if  not 0<= deger <=100:
             raise ValueError("Güneş enerjisi oranı 0-100 arasında olmalı ")
         self._gunes_enerjisi_orani=deger
@@ -148,37 +148,3 @@ class SarjOturumuServisi:
 
     def oturum_planla(self,oturum):
         self.repository.oturum_ekle(oturum)
-
-
-
-if __name__ == "__main__":
-
-    from datetime import datetime
-
-    yavas = YavasSarjOturumu(
-        "OT001", "ARAC001", "Hitit İstasyonu",
-        datetime(2026, 12, 5, 14, 0),
-        20, 80, 60, 11, 3.5, True
-    )
-
-    hizli = HizliSarjOturumu(
-        "OT002", "ARAC002", "Merkez İstasyonu",
-        datetime(2026, 12, 5, 15, 0),
-        30, 80, 80, 100, 3.5, 20
-    )
-
-    gunes = GunesEnerjiliSarjOturumu(
-        "OT003", "ARAC003", "Güneş İstasyonu",
-        datetime(2026, 12, 5, 16, 0),
-        10, 90, 70, 22, 3.5, 60
-    )
-
-    oturumlar = [yavas, hizli, gunes]
-
-    for oturum in oturumlar:
-        print("\nOturum:", oturum.oturum_id)
-        print("Durum:", oturum.durum)
-        print("Süre:", oturum.sure_hesapla(), "dakika")
-        print("Maliyet:", oturum.maliyet_hesapla(), "TL")
-
-    print("\nÜç şarj türü de başarıyla oluşturuldu!")

@@ -158,6 +158,8 @@ class SarjOturumuTemel(ABC):
 
     @classmethod
     def durum_gecerli_mi(cls, durum):
+        if not isinstance(durum,str):
+            return False
         return durum in cls.GECERLI_DURUMLAR
 
     @staticmethod

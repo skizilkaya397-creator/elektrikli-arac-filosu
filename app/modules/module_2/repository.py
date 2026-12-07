@@ -29,7 +29,7 @@ class SarjOturumuRepository:
         return bulunan_oturumlar
 
     def duruma_gore_listele(self, durum):
-        if durum not in SarjOturumuTemel.GECERLI_DURUMLAR:
+        if not SarjOturumuTemel.durum_gecerli_mi(durum):
             raise ValueError("Geçersiz oturum durumu")
         bulunan_oturumlar = []
         for oturum in self._oturumlar.values():

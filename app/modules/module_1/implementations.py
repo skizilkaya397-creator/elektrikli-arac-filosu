@@ -54,3 +54,60 @@ class ElektrikliMinibus(AracTemel):
         return ((self.batarya_kapasitesi * self.batarya_seviyesi) / 100)/self.km_basina_tuketim
     def arac_bilgisi(self):
         return f"arac ıd:{self.arac_id} - plaka:{self.plaka}- model:{self.model}- batarya seviyesi:%{self.batarya_seviyesi}- yolcu kapasitesi:{self.yolcu_kapasitesi}- tahmini menzil:{self.menzil_hesapla()}km"
+
+class AracServisi:
+    def __init__(self,repository):
+        self.repository=repository # örn: repo = AracRepository() servis = AracServisi(repo)
+
+    def yeni_arac_ekle(self,arac): # arac burda bir nesne
+        if not isinstance(arac,AracTemel):
+            raise TypeError("geçersiz araç türü")
+        mevcut_arac=self.repository.arac_getir(arac.arac_id)
+        if mevcut_arac is None:
+            self.repository.arac_ekle(arac)
+            return True
+        return False
+    
+    def plaka_guncelle(self, arac_id, yeni_plaka):
+        arac = self.repository.arac_getir(arac_id)
+        if arac is None:
+            return False
+        arac_plaka = self.repository.plakaya_gore_arac_getir(yeni_plaka)
+        if arac_plaka is not None and arac_plaka.arac_id != arac_id:
+            return False
+        arac.plaka = yeni_plaka
+        return True
+    
+    def arac_durumu_guncelle(self,arac_id,arac_durumu):
+        arac=self.repository.arac_getir(arac_id)
+        if arac is None:
+            return False
+        if not  AracTemel.durum_gecerli_mi(arac_durumu):
+            return False
+        arac.arac_durumu=arac_durumu
+        return True
+    
+    def duruma_gore_arac_getir(self,durum):
+        if not AracTemel.durum_gecerli_mi(durum):
+            return False
+        return self.repository.duruma_gore_araclari_getir(durum)
+    
+    def plakaya_gore_arac_getir(self,plaka):
+        if  not isinstance(plaka,str) or not plaka.strip():
+            return False
+        return self.repository.plakaya_gore_arac_getir(plaka.strip())
+
+    def arac_turune_gore_getir(self,tur):
+        if not issubclass(tur,AracTemel): #neden issubclass çünkü tur bir sınıf ismi , nesne değil
+            return False
+        return self.repository.arac_turune_gore_getir(tur)
+    
+    def dusuk_bataryali_araclari_getir(self,esik_deger):
+        if type(esik_deger) is not int or not 0<=esik_deger<=100:
+            return False
+        araclar=[]
+        for i in self.repository.tum_araclari_getir():
+            if i.batarya_seviyesi<esik_deger:
+                araclar.append(i)
+        return araclar        
+

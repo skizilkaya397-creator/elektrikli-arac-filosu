@@ -1,3 +1,3 @@
 from .base import AracTemel
-from .implementations import ElektrikliOtomobil,ElektrikliKamyonet,ElektrikliMinibus
-from .repository import AracDeposu
+from .implementations import ElektrikliOtomobil,ElektrikliKamyonet,ElektrikliMinibus,AracServisi
+from .repository import AracRepository
