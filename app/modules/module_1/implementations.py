@@ -1,5 +1,5 @@
 class ElektrikliAraba(AracTemel):
-    def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,koltuk_sayisi,km_basina_tuketim):
+    def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,km_basina_tuketim,koltuk_sayisi):
         super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,km_basina_tuketim)
         self.koltuk_sayisi=koltuk_sayisi
         
@@ -13,12 +13,12 @@ class ElektrikliAraba(AracTemel):
         self._koltuk_sayisi=yeni
         
     def menzil_hesapla(self):
-        return ((self.batarya_kapasitesi * self.batarya_seviyesi) / 100)/self.km_basina_tuketim
+        return round((((self.batarya_kapasitesi * self.batarya_seviyesi) / 100)/self.km_basina_tuketim),2)
     def arac_bilgisi(self):
-            return f"arac ıd:{self.arac_id} - plaka:{self.plaka}- model:{self.model}- batarya seviyesi:%{self.batarya_seviyesi}- koltuk sayisi:{self.koltuk_sayisi}- tahmini menzil:{self.menzil_hesapla()}km"
+        return f"arac ıd:{self.arac_id} - plaka:{self.plaka}- model:{self.model}- batarya seviyesi:%{self.batarya_seviyesi}- koltuk sayisi:{self.koltuk_sayisi}- tahmini menzil:{self.menzil_hesapla()}km"
     
 class ElektrikliVan(AracTemel):
-    def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,yuk_kapasitesi,km_basina_tuketim):
+    def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,km_basina_tuketim,yuk_kapasitesi):
         super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,km_basina_tuketim)
         self.yuk_kapasitesi=yuk_kapasitesi
         
@@ -32,12 +32,12 @@ class ElektrikliVan(AracTemel):
         self._yuk_kapasitesi=yeni
 
     def menzil_hesapla(self):
-        return ((self.batarya_kapasitesi * self.batarya_seviyesi) / 100)/self.km_basina_tuketim
+        return round((((self.batarya_kapasitesi * self.batarya_seviyesi) / 100)/self.km_basina_tuketim),2)
     def arac_bilgisi(self):
         return f"arac ıd:{self.arac_id} - plaka:{self.plaka}- model:{self.model}- batarya seviyesi:%{self.batarya_seviyesi}- yuk kapasitesi:{self.yuk_kapasitesi}- tahmini menzil:{self.menzil_hesapla()}km"
     
 class ElektrikliMinibus(AracTemel):
-    def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,yolcu_kapasitesi,km_basina_tuketim):
+    def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,km_basina_tuketim,yolcu_kapasitesi):
         super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu,km_basina_tuketim)
         self.yolcu_kapasitesi=yolcu_kapasitesi
         
@@ -51,7 +51,7 @@ class ElektrikliMinibus(AracTemel):
         self._yolcu_kapasitesi=yeni
         
     def menzil_hesapla(self):
-        return ((self.batarya_kapasitesi * self.batarya_seviyesi) / 100)/self.km_basina_tuketim
+        return round((((self.batarya_kapasitesi * self.batarya_seviyesi) / 100)/self.km_basina_tuketim),2)
     def arac_bilgisi(self):
         return f"arac ıd:{self.arac_id} - plaka:{self.plaka}- model:{self.model}- batarya seviyesi:%{self.batarya_seviyesi}- yolcu kapasitesi:{self.yolcu_kapasitesi}- tahmini menzil:{self.menzil_hesapla()}km"
 
@@ -67,6 +67,12 @@ class AracServisi:
             self.repository.arac_ekle(arac)
             return True
         return False
+        
+    def arac_sil(self,arac_id):
+        arac=self.repository.arac_getir(arac_id)
+        if arac is None:
+            return False
+        return self.repository.arac_sil(arac.arac_id)
     
     def plaka_guncelle(self, arac_id, yeni_plaka):
         arac = self.repository.arac_getir(arac_id)
