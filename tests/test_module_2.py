@@ -133,7 +133,7 @@ try:
     repository.oturum_ekle(oturum)
     servis.oturum_baslat("OT001")
     if oturum.durum =="sarj_ediliyor":
-        print("Tet başarılı")
+        print("Test başarılı")
         basarili_test+=1
     else:
         print("Test başarısız")
@@ -143,20 +143,23 @@ except Exception:
     basarisiz_test+=1
 
 try:
-    repository=SarjOturumuRepository()
-    servis=SarjOturumuServisi(repository)
-    repository.oturum_ekle(oturum)
-    servis.oturum_baslat("OT001")
-    servis.oturum_tamamla("OT001")
-    if oturum.durum=="tamamlandi":
+    tamamlama_oturumu = YavasSarjOturumu("OT007", "AR007",
+        "Hitit Şarj İstasyonu",datetime.now(), 20, 80, 60,
+        11, 3.5, True)
+    repository = SarjOturumuRepository()
+    servis = SarjOturumuServisi(repository)
+    repository.oturum_ekle(tamamlama_oturumu)
+    servis.oturum_baslat("OT007")
+    servis.oturum_tamamla("OT007")
+    if tamamlama_oturumu.durum == "tamamlandi":
         print("Test başarılı")
-        basarili_test+=1
+        basarili_test += 1
     else:
         print("Test başarısız")
-        basarisiz_test+=1
+        basarisiz_test += 1
 except Exception:
     print("Test başarısız")
-    basarisiz_test+=1
+    basarisiz_test += 1
 
 try:
     repository=SarjOturumuRepository()
