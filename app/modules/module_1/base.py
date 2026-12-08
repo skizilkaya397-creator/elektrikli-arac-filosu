@@ -108,4 +108,9 @@ class AracTemel(ABC):
             raise ValueError("mevcut enerjiniz tuketilen enerjiden az olamaz")
         kalan_enerji=self.mevcut_enerji() - self.batarya_tuketilen(mesafe)
         return (kalan_enerji / self.batarya_kapasitesi) * 100
+        
+    def __lt__(self, diger):
+        if not isinstance(diger,AracTemel):
+            return NotImplemented
+        return self.menzil_hesapla()<diger.menzil_hesapla()
       
