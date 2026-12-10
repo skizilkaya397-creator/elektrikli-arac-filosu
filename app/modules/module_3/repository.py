@@ -18,6 +18,7 @@ class SeferDeposu:
             raise SeferHatasi("Bu sefer_id zaten kayitli: " + sefer.sefer_id)
         self._seferler.append(sefer)
         return sefer
+
     def id_ile_bul(self, sefer_id):
         if not isinstance(sefer_id, str):
             return None
@@ -53,6 +54,7 @@ class SeferDeposu:
             if sefer.surucu_adi.lower() == aranan_surucu:
                 bulunanlar.append(sefer)
         return bulunanlar
+
     def duruma_gore_getir(self, durum):
         if not isinstance(durum, str) or durum not in GECERLI_DURUMLAR:
             raise SeferHatasi("Gecersiz durum degeri: " + str(durum))
@@ -82,3 +84,58 @@ class SeferDeposu:
 
     def temizle(self):
         self._seferler.clear()
+
+    def mesafe_araligina_gore_getir(self, min_km, max_km):
+        if isinstance(min_km, bool) or isinstance(max_km, bool):
+            raise SeferHatasi("Mesafe sinirlari mantiksal deger olamaz.")
+        if not isinstance(min_km, (int, float)) or not isinstance(max_km, (int, float)):
+            raise SeferHatasi("Mesafe sinirlari sayisal olmalidir.")
+        if min_km < 0 or max_km < 0:
+            raise SeferHatasi("Mesafe sinirlari negatif olamaz.")
+        if min_km > max_km:
+            raise SeferHatasi("min_km degeri max_km degerinden buyuk olamaz.")
+
+        bulunanlar = []
+        for sefer in self._seferler:
+            if min_km <= sefer.mesafe_km <= max_km:
+                bulunanlar.append(sefer)
+        return bulunanlar
+
+    def arac_ve_duruma_gore_getir(self, arac_id, durum):
+        if not isinstance(durum, str) or durum not in GECERLI_DURUMLAR:
+            raise SeferHatasi("Gecersiz durum degeri: " + str(durum))
+        arac_seferleri = self.araca_gore_getir(arac_id)
+
+        sonuc = []
+        for sefer in arac_seferleri:
+            if sefer.durum == durum:
+                sonuc.append(sefer)
+        return sonuc
+
+    def toplam_mesafe_km(self):
+        toplam = 0.0
+        for sefer in self._seferler:
+            toplam = toplam + sefer.mesafe_km
+        return round(toplam, 2)
+
+    def ortalama_mesafe_km(self):
+        adet = len(self._seferler)
+        if adet == 0:
+            return 0.0
+        toplam = self.toplam_mesafe_km()
+        return round(toplam / adet, 2)
+
+    def _siralama_anahtari(self, sefer):
+        kimlik = sefer.sefer_id.strip().lower()
+        if "-" in kimlik:
+            parcalar = kimlik.rsplit("-", 1)
+            if parcalar[1].isdigit():
+                return (parcalar[0], int(parcalar[1]), kimlik)
+        return (kimlik, 0, kimlik)
+
+    def id_ye_gore_sirali_getir(self, azalan=False):
+        if not isinstance(azalan, bool):
+            raise SeferHatasi("azalan parametresi True veya False olmalidir.")
+        kopya = list(self._seferler)
+        kopya.sort(key=self._siralama_anahtari, reverse=azalan)
+        return kopya
