@@ -189,3 +189,104 @@ class HizmetSeferi(SeferTemeli):
         yeni_sure = self.saha_suresi_dakika + ek_dakika
         self.saha_suresi_dakika = yeni_sure
         return self.saha_suresi_dakika
+class SeferServisi:
+    def __init__(self, depo):
+        if depo is None or not hasattr(depo, "ekle") or not hasattr(depo, "tumunu_getir"):
+            raise SeferHatasi("Gecerli bir SeferDeposu nesnesi verilmelidir.")
+        self._depo = depo
+
+    @property
+    def depo(self):
+        return self._depo
+
+    def sefer_olustur(self, sefer):
+        if not isinstance(sefer, SeferTemeli):
+            raise SeferHatasi("Sadece SeferTemeli turevi sefer olusturulabilir.")
+        eklenen = self._depo.ekle(sefer)
+        return eklenen
+
+    def seferi_getir_veya_hata(self, sefer_id):
+        sefer = self._depo.id_ile_bul(sefer_id)
+        if sefer is None:
+            raise SeferHatasi("Sefer bulunamadi: " + str(sefer_id))
+        return sefer
+
+    def seferi_baslat(self, sefer_id):
+        sefer = self.seferi_getir_veya_hata(sefer_id)
+        if sefer.durum != "planlandi":
+            raise SeferHatasi("Sadece 'planlandi' durumundaki sefer baslatilabilir.")
+        sefer.durum = "aktif"
+        return sefer
+
+    def seferi_tamamla(self, sefer_id):
+        sefer = self.seferi_getir_veya_hata(sefer_id)
+        if sefer.durum != "aktif":
+            raise SeferHatasi("Sadece 'aktif' durumundaki sefer tamamlanabilir.")
+        sefer.durum = "tamamlandi"
+        return sefer
+
+    def seferi_iptal_et(self, sefer_id):
+        sefer = self.seferi_getir_veya_hata(sefer_id)
+        sefer.durum = "iptal_edildi"
+        return sefer
+
+    def surucu_degistir(self, sefer_id, yeni_surucu_adi):
+        sefer = self.seferi_getir_veya_hata(sefer_id)
+        sefer.surucu_adi = yeni_surucu_adi
+        return sefer
+
+    def mesafe_guncelle(self, sefer_id, yeni_mesafe_km):
+        sefer = self.seferi_getir_veya_hata(sefer_id)
+        sefer.mesafe_km = yeni_mesafe_km
+        return sefer
+
+    def liste_toplam_batarya(self, sefer_listesi):
+        toplam = 0.0
+        for sefer in sefer_listesi:
+            toplam = toplam + sefer.batarya_tuketimi_hesapla()
+        return round(toplam, 2)
+
+    def liste_toplam_sure(self, sefer_listesi):
+        toplam = 0.0
+        for sefer in sefer_listesi:
+            toplam = toplam + sefer.tahmini_sure_dakika()
+        return round(toplam, 1)
+
+    def toplam_batarya_tuketimi(self):
+        return self.liste_toplam_batarya(self._depo.tumunu_getir())
+
+    def toplam_tahmini_sure(self):
+        return self.liste_toplam_sure(self._depo.tumunu_getir())
+
+    def arac_performans_ozeti(self, arac_id):
+        seferler = self._depo.araca_gore_getir(arac_id)
+        return {
+            "arac_id": arac_id,
+            "sefer_sayisi": len(seferler),
+            "toplam_batarya_kwh": self.liste_toplam_batarya(seferler),
+            "toplam_sure_dakika": self.liste_toplam_sure(seferler),
+        }
+
+    def surucu_performans_ozeti(self, surucu_adi):
+        seferler = self._depo.surucuye_gore_getir(surucu_adi)
+        return {
+            "surucu_adi": surucu_adi,
+            "sefer_sayisi": len(seferler),
+            "toplam_batarya_kwh": self.liste_toplam_batarya(seferler),
+            "toplam_sure_dakika": self.liste_toplam_sure(seferler),
+        }
+
+    def ture_gore_grupla(self):
+        gruplar = {
+            "teslimat": [],
+            "yolcu": [],
+            "hizmet": [],
+        }
+        for sefer in self._depo.tumunu_getir():
+            if isinstance(sefer, TeslimatSeferi):
+                gruplar["teslimat"].append(sefer)
+            elif isinstance(sefer, YolcuSeferi):
+                gruplar["yolcu"].append(sefer)
+            elif isinstance(sefer, HizmetSeferi):
+                gruplar["hizmet"].append(sefer)
+        return gruplar
