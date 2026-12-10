@@ -6,6 +6,7 @@ from app.modules.module_3.base import (
 )
 from app.modules.module_3.implementations import (
     HizmetSeferi,
+    SeferServisi,
     TeslimatSeferi,
     YolcuSeferi,
 )
@@ -27,258 +28,502 @@ def kontrol_et(kosul, basarili_mesaj, hatali_mesaj):
         print("[HATALI]", hatali_mesaj)
 
 
-def temel_sinif_testleri():
-    print("\n--- SeferTemeli Testleri ---")
-
-    soyut_hata_cikti = False
+def hata_bekle(islem_fonksiyonu, beklenen_hata, basarili_mesaj, hatali_mesaj):
+    hata_yakalandi = False
     try:
-        SeferTemeli("SFR-01", "ARC-01", "Ali Veli", 15.0, "2026-12-08")
-    except TypeError:
-        soyut_hata_cikti = True
-    kontrol_et(
-        soyut_hata_cikti,
+        islem_fonksiyonu()
+    except beklenen_hata:
+        hata_yakalandi = True
+    kontrol_et(hata_yakalandi, basarili_mesaj, hatali_mesaj)
+
+
+def test_sefer_temeli_yapisi():
+    print("\n--- SeferTemeli Yapi Testleri ---")
+
+    hata_bekle(
+        lambda: SeferTemeli("T-01", "A-01", "Ali Veli", 10.0, "2026-12-10"),
+        TypeError,
         "SeferTemeli dogrudan orneklendirilemedi.",
         "SeferTemeli dogrudan orneklendirilmemeliydi.",
     )
 
-    durumlar_tamam = (
-        "planlandi" in GECERLI_DURUMLAR
+    durum_listesi_dogru = (
+        len(GECERLI_DURUMLAR) == 4
+        and "planlandi" in GECERLI_DURUMLAR
         and "aktif" in GECERLI_DURUMLAR
         and "tamamlandi" in GECERLI_DURUMLAR
         and "iptal_edildi" in GECERLI_DURUMLAR
     )
     kontrol_et(
-        durumlar_tamam,
-        "Gecerli durum sabitleri eksiksiz.",
-        "Gecerli durum sabitlerinde eksiklik var.",
+        durum_listesi_dogru,
+        "GECERLI_DURUMLAR sabitleri tam ve dogru.",
+        "GECERLI_DURUMLAR sabitlerinde eksiklik var.",
     )
 
-    gecis_tamam = (
+    gecis_haritasi_dogru = (
         "aktif" in IZINLI_GECISLER["planlandi"]
+        and "iptal_edildi" in IZINLI_GECISLER["planlandi"]
+        and "tamamlandi" in IZINLI_GECISLER["aktif"]
+        and "iptal_edildi" in IZINLI_GECISLER["aktif"]
         and len(IZINLI_GECISLER["tamamlandi"]) == 0
+        and len(IZINLI_GECISLER["iptal_edildi"]) == 0
     )
     kontrol_et(
-        gecis_tamam,
-        "Durum gecis kurallari dogru tanimli.",
-        "Durum gecis kurallari hatali.",
+        gecis_haritasi_dogru,
+        "IZINLI_GECISLER kurallari beklenen sekilde tanimli.",
+        "IZINLI_GECISLER kurallarinda uyumsuzluk var.",
     )
 
-    mesafe_hatasi_cikti = False
-    try:
-        TeslimatSeferi("SFR-02", "ARC-01", "Ali Veli", -5, "2026-12-08", 20.0, 1)
-    except SeferHatasi:
-        mesafe_hatasi_cikti = True
-    kontrol_et(
-        mesafe_hatasi_cikti,
+
+# SeferTemeli ozelliklerinin (property) hatali degerlerde hata verdigini test eder.
+def test_sefer_temeli_hatali_alanlar():
+    print("\n--- SeferTemeli Hatali Alan Testleri ---")
+
+    hata_bekle(
+        lambda: TeslimatSeferi("", "A-01", "Ali Veli", 10.0, "2026-12-10", 15.0, 1),
+        SeferHatasi,
+        "Bos sefer_id icin SeferHatasi firlatildi.",
+        "Bos sefer_id icin SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: TeslimatSeferi("T-02", "", "Ali Veli", 10.0, "2026-12-10", 15.0, 1),
+        SeferHatasi,
+        "Bos arac_id icin SeferHatasi firlatildi.",
+        "Bos arac_id icin SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: TeslimatSeferi("T-03", "A-01", "  ", 10.0, "2026-12-10", 15.0, 1),
+        SeferHatasi,
+        "Bos surucu_adi icin SeferHatasi firlatildi.",
+        "Bos surucu_adi icin SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: TeslimatSeferi("T-04", "A-01", "Ali Veli", 0, "2026-12-10", 15.0, 1),
+        SeferHatasi,
+        "Sifir mesafe icin SeferHatasi firlatildi.",
+        "Sifir mesafe icin SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: TeslimatSeferi("T-05", "A-01", "Ali Veli", -8.5, "2026-12-10", 15.0, 1),
+        SeferHatasi,
         "Negatif mesafe icin SeferHatasi firlatildi.",
         "Negatif mesafe icin SeferHatasi firlatilmadi.",
     )
-def teslimat_seferi_testleri():
-    print("\n--- TeslimatSeferi Testleri ---")
+
+    hata_bekle(
+        lambda: TeslimatSeferi("T-06", "A-01", "Ali Veli", True, "2026-12-10", 15.0, 1),
+        SeferHatasi,
+        "Boolean mesafe icin SeferHatasi firlatildi.",
+        "Boolean mesafe icin SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: TeslimatSeferi("T-07", "A-01", "Ali Veli", 10.0, "", 15.0, 1),
+        SeferHatasi,
+        "Bos sefer_tarihi icin SeferHatasi firlatildi.",
+        "Bos sefer_tarihi icin SeferHatasi firlatilmadi.",
+    )
+
+
+def test_teslimat_seferi_islemleri():
+    print("\n--- TeslimatSeferi Islem Testleri ---")
 
     sefer = TeslimatSeferi(
-        "TSL-01",
-        "ARC-10",
+        "TSL-101",
+        "ARC-01",
         "Ahmet Yilmaz",
         20.0,
-        "2026-12-08",
+        "2026-12-10",
         40.0,
         2,
     )
+
+    alanlar_dogru = (
+        sefer.sefer_id == "TSL-101"
+        and sefer.arac_id == "ARC-01"
+        and sefer.surucu_adi == "Ahmet Yilmaz"
+        and sefer.mesafe_km == 20.0
+        and sefer.sefer_tarihi == "2026-12-10"
+        and sefer.paket_agirligi_kg == 40.0
+        and sefer.durak_sayisi == 2
+        and sefer.durum == "planlandi"
+    )
     kontrol_et(
-        sefer.sefer_id == "TSL-01" and sefer.paket_agirligi_kg == 40.0,
-        "TeslimatSeferi alanlari dogru atandi.",
-        "TeslimatSeferi alanlari beklenen degerde degil.",
+        alanlar_dogru,
+        "TeslimatSeferi baslangic ozellikleri dogru.",
+        "TeslimatSeferi baslangic ozellikleri hatali.",
     )
 
     batarya = sefer.batarya_tuketimi_hesapla()
     sure = sefer.tahmini_sure_dakika()
     kontrol_et(
         batarya == 5.7 and sure == 42.7,
-        "TeslimatSeferi batarya (5.7) ve sure (42.7) hesaplari dogru.",
-        "TeslimatSeferi hesaplamalari hatali: " + str(batarya) + ", " + str(sure),
+        "TeslimatSeferi batarya (5.7) ve sure (42.7) dogru hesaplandi.",
+        "TeslimatSeferi hesaplamalari hatali: " + str(batarya) + " / " + str(sure),
     )
 
-    yeni_durak = sefer.durak_ekle(3)
+    yeni_durak = sefer.durak_ekle(2)
     kontrol_et(
-        yeni_durak == 5 and sefer.durak_sayisi == 5,
-        "durak_ekle metodu durak sayisini 5 yapti.",
-        "durak_ekle metodu beklenen sonucu vermedi.",
+        yeni_durak == 4 and sefer.durak_sayisi == 4,
+        "durak_ekle durak sayisini 4 olarak guncelledi.",
+        "durak_ekle durak sayisini beklenen degere getirmedi.",
     )
 
-    sefer.durum = "aktif"
-    sefer.durum = "tamamlandi"
-    gecersiz_gecis_hatasi = False
-    try:
-        sefer.durum = "aktif"
-    except SeferHatasi:
-        gecersiz_gecis_hatasi = True
+    ozet = sefer.ozet_bilgi()
     kontrol_et(
-        gecersiz_gecis_hatasi,
-        "tamamlandi durumundan aktif duruma gecis engellendi.",
-        "tamamlandi durumundan aktif duruma gecis engellenemedi.",
+        "TSL-101" in ozet and "planlandi" in ozet,
+        "ozet_bilgi sefer_id ve durum bilgisini iceriyor.",
+        "ozet_bilgi beklenen metni uretmedi.",
     )
 
-def yolcu_seferi_testleri():
-    print("\n--- YolcuSeferi Testleri ---")
+    hata_bekle(
+        lambda: TeslimatSeferi("TSL-102", "ARC-01", "Ali", 15.0, "2026-12-10", 0, 1),
+        SeferHatasi,
+        "Sifir paket agirligi icin SeferHatasi firlatildi.",
+        "Sifir paket agirligi icin SeferHatasi firlatilmadi.",
+    )
 
-    acik_sefer = YolcuSeferi(
-        "YLC-01",
-        "ARC-20",
+    hata_bekle(
+        lambda: TeslimatSeferi("TSL-103", "ARC-01", "Ali", 15.0, "2026-12-10", 10.0, 0),
+        SeferHatasi,
+        "Sifir durak sayisi icin SeferHatasi firlatildi.",
+        "Sifir durak sayisi icin SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: sefer.durak_ekle(-1),
+        SeferHatasi,
+        "Negatif durak ekleme icin SeferHatasi firlatildi.",
+        "Negatif durak ekleme icin SeferHatasi firlatilmadi.",
+    )
+
+
+def test_yolcu_seferi_islemleri():
+    print("\n--- YolcuSeferi Islem Testleri ---")
+
+    acik = YolcuSeferi(
+        "YLC-201",
+        "ARC-02",
         "Zeynep Kaya",
         25.0,
-        "2026-12-08",
+        "2026-12-10",
         10,
         True,
     )
-    kapali_sefer = YolcuSeferi(
-        "YLC-02",
-        "ARC-20",
+    kapali = YolcuSeferi(
+        "YLC-202",
+        "ARC-02",
         "Zeynep Kaya",
         25.0,
-        "2026-12-08",
+        "2026-12-10",
         10,
         False,
     )
 
-    acik_batarya = acik_sefer.batarya_tuketimi_hesapla()
-    kapali_batarya = kapali_sefer.batarya_tuketimi_hesapla()
-    sure = acik_sefer.tahmini_sure_dakika()
+    acik_batarya = acik.batarya_tuketimi_hesapla()
+    kapali_batarya = kapali.batarya_tuketimi_hesapla()
+    sure = acik.tahmini_sure_dakika()
 
     kontrol_et(
         acik_batarya == 6.8 and kapali_batarya == 5.8 and sure == 45.0,
-        "YolcuSeferi batarya ve sure hesaplari dogru.",
-        "YolcuSeferi hesaplari beklenen degerde degil.",
+        "YolcuSeferi klima acik/kapali batarya ve sure hesaplari dogru.",
+        "YolcuSeferi hesaplamalari hatali.",
     )
 
-    guncel_yolcu = acik_sefer.yolcu_ekle(4)
+    yeni_yolcu = acik.yolcu_ekle(5)
     kontrol_et(
-        guncel_yolcu == 14 and acik_sefer.yolcu_sayisi == 14,
-        "yolcu_ekle metodu yolcu sayisini 14 yapti.",
-        "yolcu_ekle metodu beklenen sonucu vermedi.",
+        yeni_yolcu == 15 and acik.yolcu_sayisi == 15,
+        "yolcu_ekle yolcu sayisini 15 olarak guncelledi.",
+        "yolcu_ekle beklenen sonucu vermedi.",
     )
 
-    klima_hatasi = False
-    try:
-        YolcuSeferi("YLC-03", "ARC-20", "Zeynep", 20.0, "2026-12-08", 5, "acik")
-    except SeferHatasi:
-        klima_hatasi = True
-    kontrol_et(
-        klima_hatasi,
-        "Bool olmayan klima degeri icin SeferHatasi firlatildi.",
-        "Bool olmayan klima degeri icin SeferHatasi firlatilmadi.",
+    hata_bekle(
+        lambda: YolcuSeferi("YLC-203", "ARC-02", "Zeynep", 20.0, "2026-12-10", 0, False),
+        SeferHatasi,
+        "Sifir yolcu sayisi icin SeferHatasi firlatildi.",
+        "Sifir yolcu sayisi icin SeferHatasi firlatilmadi.",
     )
 
-def hizmet_seferi_testleri():
-    print("\n--- HizmetSeferi Testleri ---")
+    hata_bekle(
+        lambda: YolcuSeferi("YLC-204", "ARC-02", "Zeynep", 20.0, "2026-12-10", 5, "True"),
+        SeferHatasi,
+        "Metin klima degeri icin SeferHatasi firlatildi.",
+        "Metin klima degeri icin SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: acik.yolcu_ekle(0),
+        SeferHatasi,
+        "Sifir yolcu ekleme icin SeferHatasi firlatildi.",
+        "Sifir yolcu ekleme icin SeferHatasi firlatilmadi.",
+    )
+
+
+def test_hizmet_seferi_islemleri():
+    print("\n--- HizmetSeferi Islem Testleri ---")
 
     sefer = HizmetSeferi(
-        "HZM-01",
-        "ARC-30",
+        "HZM-301",
+        "ARC-03",
         "Murat Demir",
         20.0,
-        "2026-12-08",
+        "2026-12-10",
         "bakim",
         30,
     )
+
     batarya = sefer.batarya_tuketimi_hesapla()
     sure = sefer.tahmini_sure_dakika()
-
     kontrol_et(
         batarya == 4.4 and sure == 60.0,
-        "HizmetSeferi batarya (4.4) ve sure (60.0) hesaplari dogru.",
-        "HizmetSeferi hesaplari beklenen degerde degil.",
+        "HizmetSeferi batarya (4.4) ve sure (60.0) dogru hesaplandi.",
+        "HizmetSeferi hesaplamalari hatali.",
     )
 
     yeni_sure = sefer.saha_suresi_artir(15)
     kontrol_et(
         yeni_sure == 45 and sefer.saha_suresi_dakika == 45,
-        "saha_suresi_artir metodu saha suresini 45 yapti.",
-        "saha_suresi_artir metodu beklenen sonucu vermedi.",
+        "saha_suresi_artir saha suresini 45 dakikaya cikardi.",
+        "saha_suresi_artir beklenen sonucu vermedi.",
     )
 
-    tur_hatasi = False
-    try:
-        HizmetSeferi("HZM-02", "ARC-30", "Murat", 12.0, "2026-12-08", "   ", 20)
-    except SeferHatasi:
-        tur_hatasi = True
-    kontrol_et(
-        tur_hatasi,
+    hata_bekle(
+        lambda: HizmetSeferi("HZM-302", "ARC-03", "Murat", 12.0, "2026-12-10", "", 20),
+        SeferHatasi,
         "Bos hizmet_turu icin SeferHatasi firlatildi.",
         "Bos hizmet_turu icin SeferHatasi firlatilmadi.",
     )
 
-def sefer_deposu_testleri():
-    print("\n--- SeferDeposu Testleri ---")
+    hata_bekle(
+        lambda: HizmetSeferi("HZM-303", "ARC-03", "Murat", 12.0, "2026-12-10", "bakim", -10),
+        SeferHatasi,
+        "Negatif saha suresi icin SeferHatasi firlatildi.",
+        "Negatif saha suresi icin SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: sefer.saha_suresi_artir(-5),
+        SeferHatasi,
+        "Negatif saha suresi artirma icin SeferHatasi firlatildi.",
+        "Negatif saha suresi artirma icin SeferHatasi firlatilmadi.",
+    )
+
+
+def test_sefer_deposu_islemleri():
+    print("\n--- SeferDeposu Islem Testleri ---")
 
     depo = SeferDeposu()
-    s1 = TeslimatSeferi("D-01", "ARC-01", "Ahmet Yilmaz", 20.0, "2026-12-08", 30.0, 2)
-    s2 = YolcuSeferi("D-02", "ARC-02", "Zeynep Kaya", 25.0, "2026-12-08", 12, False)
-    s3 = HizmetSeferi("D-03", "ARC-01", "Ahmet Yilmaz", 15.0, "2026-12-09", "bakim", 30)
+    s1 = TeslimatSeferi("S-03", "ARC-01", "Ahmet Yilmaz", 20.0, "2026-12-10", 30.0, 2)
+    s2 = YolcuSeferi("S-01", "ARC-02", "Zeynep Kaya", 35.0, "2026-12-10", 12, True)
+    s3 = HizmetSeferi("S-02", "ARC-01", "Ahmet Yilmaz", 15.0, "2026-12-11", "bakim", 30)
 
     depo.ekle(s1)
     depo.ekle(s2)
     depo.ekle(s3)
 
     kontrol_et(
-        depo.sefer_sayisi() == 3,
-        "Depoya 3 sefer basariyla eklendi.",
-        "Depodaki sefer sayisi 3 olmaliydi.",
+        depo.sefer_sayisi() == 3 and len(depo.tumunu_getir()) == 3,
+        "Depoya 3 sefer eklendi ve sayim dogru.",
+        "Depodaki sefer sayisi veya liste uzunlugu hatali.",
     )
 
-    mukerrer_hatasi = False
-    try:
-        depo.ekle(s1)
-    except SeferHatasi:
-        mukerrer_hatasi = True
+    hata_bekle(
+        lambda: depo.ekle(s1),
+        SeferHatasi,
+        "Mukerrer sefer_id eklendiginde SeferHatasi firlatildi.",
+        "Mukerrer sefer_id eklendiginde SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: depo.ekle("gecersiz_nesne"),
+        SeferHatasi,
+        "SeferTemeli olmayan nesne icin SeferHatasi firlatildi.",
+        "SeferTemeli olmayan nesne icin SeferHatasi firlatilmadi.",
+    )
+
+    bulunan = depo.id_ile_bul("S-02")
+    yok_olan = depo.id_ile_bul("S-999")
     kontrol_et(
-        mukerrer_hatasi,
-        "Mukerrer sefer_id icin SeferHatasi firlatildi.",
-        "Mukerrer sefer_id icin SeferHatasi firlatilmadi.",
+        bulunan is s3 and yok_olan is None,
+        "id_ile_bul dogru kaydi dondurdu ve olmayan ID icin None verdi.",
+        "id_ile_bul beklenen sonucu vermedi.",
     )
 
-    bulunan = depo.id_ile_bul("D-02")
     arac_seferleri = depo.araca_gore_getir("ARC-01")
-    surucu_seferleri = depo.surucuye_gore_getir("ahmet yilmaz")
-    tarih_seferleri = depo.tarihe_gore_getir("2026-12-08")
+    surucu_seferleri = depo.surucuye_gore_getir("zeynep kaya")
+    tarih_seferleri = depo.tarihe_gore_getir("2026-12-10")
+    aralik_seferleri = depo.mesafe_araligina_gore_getir(15.0, 25.0)
 
     kontrol_et(
-        bulunan is s2
-        and len(arac_seferleri) == 2
-        and len(surucu_seferleri) == 2
-        and len(tarih_seferleri) == 2,
-        "ID bulma ve arac/surucu/tarih filtreleme metotlari dogru calisiyor.",
-        "Arama veya filtreleme metotlarinda uyusmazlik var.",
+        len(arac_seferleri) == 2
+        and len(surucu_seferleri) == 1
+        and len(tarih_seferleri) == 2
+        and len(aralik_seferleri) == 2,
+        "Arac, surucu, tarih ve mesafe araligi filtreleri dogru calisti.",
+        "Filtreleme metotlarinda beklenmeyen sonuc cikti.",
     )
 
     s1.durum = "aktif"
-    aktif_seferler = depo.duruma_gore_getir("aktif")
-    ozet = depo.durum_ozeti()
+    aktif_arac_seferleri = depo.arac_ve_duruma_gore_getir("ARC-01", "aktif")
     kontrol_et(
-        len(aktif_seferler) == 1 and ozet["aktif"] == 1 and ozet["planlandi"] == 2,
-        "Duruma gore filtreleme ve durum_ozeti dogru calisiyor.",
-        "Durum filtreleme veya ozet hatali.",
+        len(aktif_arac_seferleri) == 1 and aktif_arac_seferleri[0] is s1,
+        "arac_ve_duruma_gore_getir beklenen seferi getirdi.",
+        "arac_ve_duruma_gore_getir hatali sonuc verdi.",
     )
 
-    silindi = depo.id_ile_sil("D-02")
+    sirali = depo.id_ye_gore_sirali_getir()
+    ters_sirali = depo.id_ye_gore_sirali_getir(True)
+    kontrol_et(
+        sirali[0].sefer_id == "S-01" and ters_sirali[0].sefer_id == "S-03",
+        "id_ye_gore_sirali_getir artan ve azalan siralamada dogru calisti.",
+        "id_ye_gore_sirali_getir beklenen sirayi vermedi.",
+    )
+
+    toplam_km = depo.toplam_mesafe_km()
+    ortalama_km = depo.ortalama_mesafe_km()
+    kontrol_et(
+        toplam_km == 70.0 and ortalama_km == 23.33,
+        "toplam_mesafe_km (70.0) ve ortalama_mesafe_km (23.33) dogru.",
+        "Mesafe toplama veya ortalama hesabi hatali.",
+    )
+
+    silindi = depo.id_ile_sil("S-02")
+    kontrol_et(
+        silindi and depo.sefer_sayisi() == 2,
+        "id_ile_sil kaydi sildi ve sefer sayisi 2 oldu.",
+        "id_ile_sil beklenen sonucu vermedi.",
+    )
+
+    hata_bekle(
+        lambda: depo.id_ile_sil("S-02"),
+        SeferHatasi,
+        "Olmayan sefer silinmeye calisildiginda SeferHatasi firlatildi.",
+        "Olmayan sefer silinmeye calisildiginda SeferHatasi firlatilmadi.",
+    )
+
     depo.temizle()
     kontrol_et(
-        silindi and depo.sefer_sayisi() == 0,
-        "id_ile_sil ve temizle metotlari dogru calisiyor.",
-        "Silme veya temizleme isleminde hata var.",
+        depo.sefer_sayisi() == 0 and depo.ortalama_mesafe_km() == 0.0,
+        "temizle metodu depoyu bosaltti ve ortalama 0.0 dondu.",
+        "temizle sonrasi depo durumu beklenen gibi degil.",
+    )
+
+
+def test_sefer_servisi_islemleri():
+    print("\n--- SeferServisi Islem Testleri ---")
+
+    depo = SeferDeposu()
+    servis = SeferServisi(depo)
+
+    t_sefer = TeslimatSeferi("SRV-1", "ARC-10", "Can Yildiz", 20.0, "2026-12-10", 30.0, 2)
+    y_sefer = YolcuSeferi("SRV-2", "ARC-10", "Can Yildiz", 25.0, "2026-12-10", 10, False)
+    h_sefer = HizmetSeferi("SRV-3", "ARC-20", "Ece Aydin", 15.0, "2026-12-10", "bakim", 30)
+
+    servis.sefer_olustur(t_sefer)
+    servis.sefer_olustur(y_sefer)
+    servis.sefer_olustur(h_sefer)
+
+    kontrol_et(
+        servis.depo.sefer_sayisi() == 3,
+        "SeferServisi uzerinden 3 sefer kaydedildi.",
+        "SeferServisi sefer kaydetme sayisi hatali.",
+    )
+
+    servis.seferi_baslat("SRV-1")
+    kontrol_et(
+        t_sefer.durum == "aktif",
+        "seferi_baslat seferi aktif duruma gecirdi.",
+        "seferi_baslat beklenen durumu atamadi.",
+    )
+
+    hata_bekle(
+        lambda: servis.seferi_tamamla("SRV-2"),
+        SeferHatasi,
+        "planlandi durumundaki sefer tamamlanmaya calisildiginda hata verdi.",
+        "planlandi durumundaki sefer tamamlanmaya calisildiginda hata vermedi.",
+    )
+
+    servis.seferi_tamamla("SRV-1")
+    servis.seferi_iptal_et("SRV-3")
+    kontrol_et(
+        t_sefer.durum == "tamamlandi" and h_sefer.durum == "iptal_edildi",
+        "seferi_tamamla ve seferi_iptal_et durumlari dogru guncelledi.",
+        "Durum guncelleme metotlarinda hata var.",
+    )
+
+    servis.surucu_degistir("SRV-2", "Deniz Kara")
+    servis.mesafe_guncelle("SRV-2", 30.0)
+    kontrol_et(
+        y_sefer.surucu_adi == "Deniz Kara" and y_sefer.mesafe_km == 30.0,
+        "surucu_degistir ve mesafe_guncelle degerleri guncelledi.",
+        "surucu_degistir veya mesafe_guncelle beklenen sonucu vermedi.",
+    )
+
+    toplam_kwh = servis.toplam_batarya_tuketimi()
+    toplam_dk = servis.toplam_tahmini_sure()
+    kontrol_et(
+        toplam_kwh > 0 and toplam_dk > 0,
+        "Servis toplam batarya ve sure hesaplari pozitif deger uretti.",
+        "Servis toplam hesaplamalari hatali.",
+    )
+
+    arac_ozeti = servis.arac_performans_ozeti("ARC-10")
+    surucu_ozeti = servis.surucu_performans_ozeti("Deniz Kara")
+    kontrol_et(
+        arac_ozeti["sefer_sayisi"] == 2 and surucu_ozeti["sefer_sayisi"] == 1,
+        "Arac ve surucu performans ozetleri dogru hesaplandi.",
+        "Performans ozetlerinde sayi uyusmazligi var.",
+    )
+
+    gruplar = servis.ture_gore_grupla()
+    gruplar_tamam = (
+        len(gruplar["teslimat"]) == 1
+        and len(gruplar["yolcu"]) == 1
+        and len(gruplar["hizmet"]) == 1
+    )
+    kontrol_et(
+        gruplar_tamam,
+        "ture_gore_grupla seferleri teslimat, yolcu ve hizmet olarak ayirdi.",
+        "ture_gore_grupla beklenen gruplari olusturmadi.",
+    )
+
+    hata_bekle(
+        lambda: servis.seferi_baslat("YOK-ID"),
+        SeferHatasi,
+        "Olmayan sefer ID icin SeferHatasi firlatildi.",
+        "Olmayan sefer ID icin SeferHatasi firlatilmadi.",
+    )
+
+    hata_bekle(
+        lambda: SeferServisi(None),
+        SeferHatasi,
+        "Gecersiz depo ile SeferServisi olusturulurken hata firlatildi.",
+        "Gecersiz depo ile SeferServisi olusturulurken hata vermedi.",
     )
 
 
 def tum_testleri_calistir():
-    temel_sinif_testleri()
-    teslimat_seferi_testleri()
-    yolcu_seferi_testleri()
-    hizmet_seferi_testleri()
-    sefer_deposu_testleri()
+    global basarili_sayisi
+    global hatali_sayisi
+    basarili_sayisi = 0
+    hatali_sayisi = 0
 
-    print("\n=== TEST OZETI ===")
-    print("Basarili kontrol sayisi:", basarili_sayisi)
-    print("Hatali kontrol sayisi:", hatali_sayisi)
+    test_sefer_temeli_yapisi()
+    test_sefer_temeli_hatali_alanlar()
+    test_teslimat_seferi_islemleri()
+    test_yolcu_seferi_islemleri()
+    test_hizmet_seferi_islemleri()
+    test_sefer_deposu_islemleri()
+    test_sefer_servisi_islemleri()
+
+    print("\n========================================")
+    print("TOPLAM BASARILI KONTROL:", basarili_sayisi)
+    print("TOPLAM HATALI KONTROL :", hatali_sayisi)
+    print("========================================")
 
 
 if __name__ == "__main__":
