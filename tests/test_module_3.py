@@ -504,6 +504,11 @@ def test_sefer_servisi_islemleri():
         "Gecersiz depo ile SeferServisi olusturulurken hata firlatildi.",
         "Gecersiz depo ile SeferServisi olusturulurken hata vermedi.",
     )
+def test_depo_bos_mu():
+    depo = SeferDeposu()
+    kontrol_et(depo.bos_mu(), "Bos depo dogru algilandi.", "Bos depo algilanamadi.")
+    depo.ekle(TeslimatSeferi("B-1", "A-1", "Ali", 10.0, "2026-12-10", 5.0, 1))
+    kontrol_et(not depo.bos_mu(), "Dolu depo dogru algilandi.", "Dolu depo algilanamadi.")
 
 
 def tum_testleri_calistir():
@@ -519,6 +524,7 @@ def tum_testleri_calistir():
     test_hizmet_seferi_islemleri()
     test_sefer_deposu_islemleri()
     test_sefer_servisi_islemleri()
+    test_depo_bos_mu()
 
     print("\n========================================")
     print("TOPLAM BASARILI KONTROL:", basarili_sayisi)
