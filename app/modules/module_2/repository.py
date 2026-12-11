@@ -2,6 +2,7 @@ from datetime import datetime
 from .base import SarjOturumuTemel
 
 
+# Sarj oturumlarini sozluk yapisinda saklayan ve sorgulayan depo sinifidir.
 class SarjOturumuRepository:
 
     def __init__(self):
