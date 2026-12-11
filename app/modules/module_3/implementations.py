@@ -11,6 +11,7 @@ def _pozitif_ek_deger_dogrula(deger, alan_adi, sadece_tam_sayi=False):
     )
 
 
+# Paket agirligi ve durak sayisi iceren teslimat seferi sinifidir.
 class TeslimatSeferi(SeferTemeli):
     def __init__(
         self,
@@ -66,6 +67,7 @@ class TeslimatSeferi(SeferTemeli):
         return self.durak_sayisi
 
 
+# Yolcu sayisi ve klima durumu iceren yolcu seferi sinifidir.
 class YolcuSeferi(SeferTemeli):
     def __init__(
         self,
@@ -123,6 +125,7 @@ class YolcuSeferi(SeferTemeli):
         return self.yolcu_sayisi
 
 
+# Hizmet turu ve saha suresi iceren hizmet seferi sinifidir.
 class HizmetSeferi(SeferTemeli):
     def __init__(
         self,
@@ -174,6 +177,7 @@ class HizmetSeferi(SeferTemeli):
         return self.saha_suresi_dakika
 
 
+# Sefer is kurallarini ve raporlamayi yoneten servis sinifidir.
 class SeferServisi:
     def __init__(self, depo):
         if depo is None or not hasattr(depo, "ekle") or not hasattr(depo, "tumunu_getir"):
@@ -257,6 +261,17 @@ class SeferServisi:
     def surucu_performans_ozeti(self, surucu_adi):
         seferler = self._depo.surucuye_gore_getir(surucu_adi)
         return self._performans_ozeti_olustur("surucu_adi", surucu_adi, seferler)
+
+    def tarih_araligi_raporu(self, baslangic_tarihi, bitis_tarihi):
+        seferler = self._depo.tarih_araligina_gore_getir(baslangic_tarihi, bitis_tarihi)
+        return {
+            "baslangic_tarihi": str(baslangic_tarihi),
+            "bitis_tarihi": str(bitis_tarihi),
+            "sefer_sayisi": len(seferler),
+            "toplam_batarya_kwh": self.liste_toplam_batarya(seferler),
+            "toplam_sure_dakika": self.liste_toplam_sure(seferler),
+            "seferler": seferler,
+        }
 
     def ture_gore_grupla(self):
         gruplar = {

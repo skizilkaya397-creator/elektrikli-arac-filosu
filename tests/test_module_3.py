@@ -153,7 +153,7 @@ def _temel_ve_durum_testleri():
 
 def _sefer_turleri_testleri():
     try:
-        teslimat = TeslimatSeferi("T-1", "A-1", "Mehmet", 24.0, "2026-12-11", 45.0, 3)
+        teslimat = TeslimatSeferi("T-1", "ARC-01", "Mehmet", 24.0, "2026-12-11", 45.0, 3)
         batarya = teslimat.batarya_tuketimi_hesapla()
         sure = teslimat.tahmini_sure_dakika()
         teslimat.durak_ekle(2)
@@ -165,7 +165,7 @@ def _sefer_turleri_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        t_hata = TeslimatSeferi("T-2", "A-1", "Mehmet", 10.0, "2026-12-11", 20.0, 1)
+        t_hata = TeslimatSeferi("T-2", "ARC-01", "Mehmet", 10.0, "2026-12-11", 20.0, 1)
         t_hata.paket_agirligi_kg = -5
         _test_basarisiz("Negatif paket_agirligi_kg kabul edilmemeliydi")
     except SeferHatasi:
@@ -174,7 +174,7 @@ def _sefer_turleri_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        t_hata2 = TeslimatSeferi("T-3", "A-1", "Mehmet", 10.0, "2026-12-11", 20.0, 1)
+        t_hata2 = TeslimatSeferi("T-3", "ARC-01", "Mehmet", 10.0, "2026-12-11", 20.0, 1)
         t_hata2.durak_ekle(0)
         _test_basarisiz("Sifir durak_ekle kabul edilmemeliydi")
     except SeferHatasi:
@@ -183,8 +183,8 @@ def _sefer_turleri_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        yolcu_kapali = YolcuSeferi("Y-1", "A-2", "Zeynep", 30.0, "2026-12-11", 10, klima_acik=False)
-        yolcu_acik = YolcuSeferi("Y-2", "A-2", "Zeynep", 30.0, "2026-12-11", 10, klima_acik=True)
+        yolcu_kapali = YolcuSeferi("Y-1", "ARC-02", "Zeynep", 30.0, "2026-12-11", 10, klima_acik=False)
+        yolcu_acik = YolcuSeferi("Y-2", "ARC-02", "Zeynep", 30.0, "2026-12-11", 10, klima_acik=True)
         batarya_kapali = yolcu_kapali.batarya_tuketimi_hesapla()
         batarya_acik = yolcu_acik.batarya_tuketimi_hesapla()
         sure_acik = yolcu_acik.tahmini_sure_dakika()
@@ -202,7 +202,7 @@ def _sefer_turleri_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        y_hata = YolcuSeferi("Y-3", "A-2", "Zeynep", 20.0, "2026-12-11", 8, klima_acik=False)
+        y_hata = YolcuSeferi("Y-3", "ARC-02", "Zeynep", 20.0, "2026-12-11", 8, klima_acik=False)
         y_hata.klima_acik = "evet"
         _test_basarisiz("Gecersiz klima_acik kabul edilmemeliydi")
     except SeferHatasi:
@@ -211,7 +211,7 @@ def _sefer_turleri_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        y_hata2 = YolcuSeferi("Y-4", "A-2", "Zeynep", 20.0, "2026-12-11", 8, klima_acik=False)
+        y_hata2 = YolcuSeferi("Y-4", "ARC-02", "Zeynep", 20.0, "2026-12-11", 8, klima_acik=False)
         y_hata2.yolcu_sayisi = 0
         _test_basarisiz("Sifir yolcu_sayisi kabul edilmemeliydi")
     except SeferHatasi:
@@ -220,7 +220,7 @@ def _sefer_turleri_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        hizmet = HizmetSeferi("H-1", "A-3", "Murat", 40.0, "2026-12-11", "bakim", 30)
+        hizmet = HizmetSeferi("H-1", "ARC-03", "Murat", 40.0, "2026-12-11", "bakim", 30)
         batarya = hizmet.batarya_tuketimi_hesapla()
         sure = hizmet.tahmini_sure_dakika()
         yeni_sure = hizmet.saha_suresi_artir(15.5)
@@ -232,7 +232,7 @@ def _sefer_turleri_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        h_hata = HizmetSeferi("H-2", "A-3", "Murat", 20.0, "2026-12-11", "kontrol", 20)
+        h_hata = HizmetSeferi("H-2", "ARC-03", "Murat", 20.0, "2026-12-11", "kontrol", 20)
         h_hata.hizmet_turu = "   "
         _test_basarisiz("Bos hizmet_turu kabul edilmemeliydi")
     except SeferHatasi:
@@ -241,7 +241,7 @@ def _sefer_turleri_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        h_hata2 = HizmetSeferi("H-3", "A-3", "Murat", 20.0, "2026-12-11", "kontrol", 20)
+        h_hata2 = HizmetSeferi("H-3", "ARC-03", "Murat", 20.0, "2026-12-11", "kontrol", 20)
         h_hata2.saha_suresi_artir(-10)
         _test_basarisiz("Negatif ek_dakika kabul edilmemeliydi")
     except SeferHatasi:
@@ -312,12 +312,14 @@ def _depo_testleri():
         arac_listesi = depo.araca_gore_getir("ARC-01")
         surucu_listesi = depo.surucuye_gore_getir("AHMET YILMAZ")
         tarih_listesi = depo.tarihe_gore_getir("2026-12-11")
+        aralik_listesi = depo.tarih_araligina_gore_getir("2026-12-11", "2026-12-12")
         aktifler = depo.duruma_gore_getir("aktif")
         arac_aktif = depo.arac_ve_duruma_gore_getir("ARC-01", "aktif")
         if (
             len(arac_listesi) == 2
             and len(surucu_listesi) == 2
             and len(tarih_listesi) == 1
+            and len(aralik_listesi) == 2
             and len(aktifler) == 1
             and len(arac_aktif) == 1
         ):
@@ -410,9 +412,9 @@ def _depo_testleri():
 def _servis_ve_demo_testleri():
     servis_depo = SeferDeposu()
     servis = SeferServisi(servis_depo)
-    t_srv = TeslimatSeferi("SR-1", "AR-1", "Can Oz", 20.0, "2026-12-11", 30.0, 2)
-    y_srv = YolcuSeferi("SR-2", "AR-2", "Ece Nur", 15.0, "2026-12-11", 8, False)
-    h_srv = HizmetSeferi("SR-3", "AR-1", "Can Oz", 10.0, "2026-12-11", "bakim", 30)
+    t_srv = TeslimatSeferi("SR-1", "ARC-01", "Can Oz", 20.0, "2026-12-11", 30.0, 2)
+    y_srv = YolcuSeferi("SR-2", "ARC-02", "Ece Nur", 15.0, "2026-12-11", 8, False)
+    h_srv = HizmetSeferi("SR-3", "ARC-01", "Can Oz", 10.0, "2026-12-11", "bakim", 30)
 
     try:
         servis.sefer_olustur(t_srv)
@@ -463,14 +465,16 @@ def _servis_ve_demo_testleri():
     try:
         toplam_batarya = servis.toplam_batarya_tuketimi()
         toplam_sure = servis.toplam_tahmini_sure()
-        arac_ozet = servis.arac_performans_ozeti("AR-1")
+        arac_ozet = servis.arac_performans_ozeti("ARC-01")
         surucu_ozet = servis.surucu_performans_ozeti("Can Oz")
+        tarih_rapor = servis.tarih_araligi_raporu("2026-12-11", "2026-12-11")
         gruplar = servis.ture_gore_grupla()
         if (
             toplam_batarya > 0
             and toplam_sure > 0
             and arac_ozet["sefer_sayisi"] == 2
             and surucu_ozet["sefer_sayisi"] == 2
+            and tarih_rapor["sefer_sayisi"] == 3
             and len(gruplar["teslimat"]) == 1
             and len(gruplar["yolcu"]) == 1
             and len(gruplar["hizmet"]) == 1
@@ -490,7 +494,7 @@ def _servis_ve_demo_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        test_teslimat = TeslimatSeferi("T-EK", "A-1", "Mehmet", 15.0, "2026-12-11", 25.0, 1)
+        test_teslimat = TeslimatSeferi("T-EK", "ARC-01", "Mehmet", 15.0, "2026-12-11", 25.0, 1)
         test_teslimat.durak_ekle(1.5)
         _test_basarisiz("Ondalikli durak_ekle hata firlatmadi")
     except SeferHatasi:
@@ -499,7 +503,7 @@ def _servis_ve_demo_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        test_yolcu = YolcuSeferi("Y-EK", "A-2", "Zeynep", 15.0, "2026-12-11", 5, False)
+        test_yolcu = YolcuSeferi("Y-EK", "ARC-02", "Zeynep", 15.0, "2026-12-11", 5, False)
         test_yolcu.yolcu_ekle(-2)
         _test_basarisiz("Negatif yolcu_ekle hata firlatmadi")
     except SeferHatasi:
@@ -508,7 +512,7 @@ def _servis_ve_demo_testleri():
         _test_basarisiz(str(hata))
 
     try:
-        test_hizmet = HizmetSeferi("H-EK", "A-3", "Murat", 15.0, "2026-12-11", "bakim", 20)
+        test_hizmet = HizmetSeferi("H-EK", "ARC-03", "Murat", 15.0, "2026-12-11", "bakim", 20)
         test_hizmet.saha_suresi_artir(0)
         _test_basarisiz("Sifir saha_suresi_artir hata firlatmadi")
     except SeferHatasi:
@@ -528,7 +532,7 @@ def _servis_ve_demo_testleri():
         servis.surucu_degistir("YOK-ID", "Ali")
         _test_basarisiz("Olmayan seferin surucusu degistirilmemeliydi")
     except SeferHatasi:
-        _test_basarisiz if False else _test_basarili()
+        _test_basarili()
     except Exception as hata:
         _test_basarisiz(str(hata))
 
@@ -541,11 +545,15 @@ def _servis_ve_demo_testleri():
         _test_basarisiz(str(hata))
 
 
-_temel_ve_durum_testleri()
-_sefer_turleri_testleri()
-_depo_testleri()
-_servis_ve_demo_testleri()
+def tum_testleri_calistir():
+    _temel_ve_durum_testleri()
+    _sefer_turleri_testleri()
+    _depo_testleri()
+    _servis_ve_demo_testleri()
+    print("-----------Test Raporu----------")
+    print("Başarılı test:", basarili_test)
+    print("Başarısız test:", basarisiz_test)
 
-print("-----------Test Raporu----------")
-print("Başarılı test:", basarili_test)
-print("Başarısız test:", basarisiz_test)
+
+if __name__ == "__main__":
+    tum_testleri_calistir()

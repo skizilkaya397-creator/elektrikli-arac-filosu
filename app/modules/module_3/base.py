@@ -2,6 +2,7 @@ import math
 from abc import ABC, abstractmethod
 
 
+# Sefer modulu ozel istisna sinifidir.
 class SeferHatasi(Exception):
     pass
 
