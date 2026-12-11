@@ -1,28 +1,29 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 
+
+# Sarj oturumu siniflari icin soyut temel siniftir.
 class SarjOturumuTemel(ABC):
-    
+
     GECERLI_DURUMLAR = ("planlandi", "sarj_ediliyor", "tamamlandi", "iptal_edildi")
 
     def __init__(self, oturum_id, arac_id, istasyon_adi, oturum_tarihi, baslangic_seviyesi, hedef_seviye, batarya_kapasitesi, sarj_gucu, birim_fiyat):
-        
         if not isinstance(oturum_id, str) or not oturum_id.strip():
             raise ValueError("Oturum ID boş olamaz.")
-        
+
         if not isinstance(arac_id, str) or not arac_id.strip():
             raise ValueError("Araç ID boş olamaz.")
-        
+
         self._oturum_id = oturum_id.strip()
         self._arac_id = arac_id.strip()
         self.istasyon_adi = istasyon_adi
         self.oturum_tarihi = oturum_tarihi
         self.batarya_seviyesi_dogrula(baslangic_seviyesi)
         self.batarya_seviyesi_dogrula(hedef_seviye)
-        
+
         if hedef_seviye <= baslangic_seviyesi:
             raise ValueError("Hedef seviyesi başlangıç seviyesinden büyük olmalıdır.")
-        
+
         self._baslangic_seviyesi = baslangic_seviyesi
         self._hedef_seviye = hedef_seviye
         self.batarya_kapasitesi = batarya_kapasitesi
@@ -89,6 +90,7 @@ class SarjOturumuTemel(ABC):
         if not self.sayisal_mi(deger) or deger <= 0:
             raise ValueError("Batarya kapasitesi pozitif bir sayı olmalıdır.")
         self._batarya_kapasitesi = deger
+
 
     @property
     def sarj_gucu(self):

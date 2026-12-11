@@ -1,6 +1,9 @@
 from .base import AracTemel
 
+
+# Koltuk sayisi ozelligine sahip elektrikli otomobil sinifidir.
 class ElektrikliAraba(AracTemel):
+    # Elektrikli araba ozelliklerini baslatir.
     def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu, km_basina_tuketim, koltuk_sayisi):
         super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu, km_basina_tuketim)
         self.koltuk_sayisi = koltuk_sayisi
@@ -31,6 +34,7 @@ class ElektrikliAraba(AracTemel):
 
     def menzil_hesapla(self):
         return self.mevcut_enerji() / self.km_basina_tuketim
+
 
 class ElektrikliVan(AracTemel):
     def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu, km_basina_tuketim, yuk_kapasitesi):
@@ -64,6 +68,8 @@ class ElektrikliVan(AracTemel):
     def menzil_hesapla(self):
         return self.mevcut_enerji() / self.km_basina_tuketim
 
+
+# Yolcu kapasitesi ozelligine sahip elektrikli minibus sinifidir.
 class ElektrikliMinibus(AracTemel):
     def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu, km_basina_tuketim, yolcu_kapasitesi):
         super().__init__(arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu, km_basina_tuketim)
@@ -96,6 +102,8 @@ class ElektrikliMinibus(AracTemel):
     def menzil_hesapla(self):
         return self.mevcut_enerji() / self.km_basina_tuketim
 
+
+# Filodaki araclarin is kurallarini ve durum gecislerini yoneten servis sinifidir.
 class AracServisi:
     def __init__(self, araclar=None):
         if araclar is None:
@@ -123,11 +131,11 @@ class AracServisi:
         arac = self.arac_idye_gore_bul(arac_id)
         if arac is None:
             raise ValueError("Güncellenecek araç bulunamadı.")
-        izin_verilen_alanlar = ("plaka","model","batarya_kapasitesi","batarya_seviyesi","arac_durumu","km_basina_tuketim")
+        izin_verilen_alanlar = ("plaka", "model", "batarya_kapasitesi", "batarya_seviyesi", "arac_durumu", "km_basina_tuketim")
         for alan, deger in yeni_bilgiler.items():
             if alan not in izin_verilen_alanlar:
                 raise ValueError(f"Güncellenemeyen alan: {alan}")
-            
+
             if alan == "plaka":
                 bulunan = self.plakaya_gore_arac_bul(deger)
                 if bulunan is not None and bulunan != arac:
@@ -286,7 +294,7 @@ class AracServisi:
         arac = self.arac_idye_gore_bul(arac_id)
         if arac is None:
             return False
-        if isinstance(eklenecek_seviye, bool) or not isinstance(eklenecek_seviye, int) or eklenecek_seviye <= 0:
+        if isinstance(eklenecek_seviye, bool) or not isinstance(eklenecek_seviye, (int, float)) or eklenecek_seviye <= 0:
             return False
         yeni_seviye = arac.batarya_seviyesi + eklenecek_seviye
         if yeni_seviye > 100:
@@ -316,12 +324,14 @@ class AracServisi:
         arac.arac_durumu = "seferde"
         return arac
 
-    def seferi_bitir(self, arac_id, mesafe):
+    def seferi_bitir(self, arac_id, mesafe, tuketilen_kwh=None):
         arac = self.arac_idye_gore_bul(arac_id)
         if arac is None:
             return False
-        kalan_seviye = arac.kalan_batarya_seviyesi(mesafe)
-        arac.batarya_seviyesi = kalan_seviye
+        if tuketilen_kwh is not None:
+            arac.enerji_tuket(tuketilen_kwh)
+        else:
+            arac.batarya_seviyesi = arac.kalan_batarya_seviyesi(mesafe)
         arac.arac_durumu = "kullanilabilir"
         return arac
 
@@ -417,7 +427,6 @@ class AracServisi:
             if arac.menzil_hesapla() < en_kisa.menzil_hesapla():
                 en_kisa = arac
         return en_kisa
-
 
     def batarya_araligina_gore_listele(self, alt_sinir, ust_sinir):
         bulunanlar = []
