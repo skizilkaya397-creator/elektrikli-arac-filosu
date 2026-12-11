@@ -1,6 +1,7 @@
 from .base import GECERLI_DURUMLAR, SeferHatasi, SeferTemeli, _metin_dogrula, _sayi_dogrula
 
 
+# Sefer kayitlarini liste yapisinda saklayan ve sorgulayan depo sinifidir.
 class SeferDeposu:
     def __init__(self):
         self._seferler = []
@@ -77,6 +78,16 @@ class SeferDeposu:
             "sefer_tarihi",
             lambda sefer, aranan: str(sefer.sefer_tarihi) == aranan,
         )
+
+    def tarih_araligina_gore_getir(self, baslangic_tarihi, bitis_tarihi):
+        baslangic = _metin_dogrula(str(baslangic_tarihi), "baslangic_tarihi")
+        bitis = _metin_dogrula(str(bitis_tarihi), "bitis_tarihi")
+        if baslangic > bitis:
+            raise SeferHatasi("Baslangic tarihi bitis tarihinden buyuk olamaz.")
+        return [
+            sefer for sefer in self._seferler
+            if baslangic <= str(sefer.sefer_tarihi) <= bitis
+        ]
 
     def durum_ozeti(self):
         ozet = {}
