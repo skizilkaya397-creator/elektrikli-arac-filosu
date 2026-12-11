@@ -1,7 +1,9 @@
 from .base import AracTemel
 
 
+# Arac kayitlarini yonetmek icin depo sinifidir.
 class AracRepository:
+
 
     def arac_ekle(self, araclar, arac):
         if not isinstance(arac, AracTemel):
@@ -33,6 +35,14 @@ class AracRepository:
                 return arac
         return None
 
+    def duruma_gore_filtrele(self, araclar, durum):
+        if not AracTemel.durum_gecerli_mi(durum):
+            raise ValueError("Geçersiz araç durumu.")
+        return [arac for arac in araclar if arac.arac_durumu == durum]
+
+    def ture_gore_filtrele(self, araclar, tur):
+        return [arac for arac in araclar if arac.arac_turu() == tur]
+
     def tum_araclari_getir(self, araclar):
         return araclar.copy()
 
@@ -41,4 +51,5 @@ class AracRepository:
 
     def depo_bos_mu(self, araclar):
         return len(araclar) == 0
+
 
