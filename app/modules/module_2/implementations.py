@@ -1,5 +1,7 @@
 from .base import SarjOturumuTemel
 
+
+# Gece tarifesi destegi sunan yavas sarj oturumu sinifidir.
 class YavasSarjOturumu(SarjOturumuTemel):
     GECE_INDIRIM_ORANI = 0.10
 
@@ -30,6 +32,7 @@ class YavasSarjOturumu(SarjOturumuTemel):
         return maliyet
 
 
+# Ek hizmet bedeli iceren hizli sarj oturumu sinifidir.
 class HizliSarjOturumu(SarjOturumuTemel):
 
     def __init__(self, oturum_id, arac_id, istasyon_adi, oturum_tarihi, baslangic_seviyesi, hedef_seviye, batarya_kapasitesi, sarj_gucu, birim_fiyat, ek_hizmet):
@@ -56,15 +59,19 @@ class HizliSarjOturumu(SarjOturumuTemel):
         return enerji_maliyeti + self.ek_hizmet
 
 
+# Gunes enerjisi katki oranina gore hesaplama yapan oturum sinifidir.
 class GunesEnerjiliSarjOturumu(SarjOturumuTemel):
+
 
     def __init__(self, oturum_id, arac_id, istasyon_adi, oturum_tarihi, baslangic_seviyesi, hedef_seviye, batarya_kapasitesi, sarj_gucu, birim_fiyat, gunes_enerjisi_orani):
         super().__init__(oturum_id, arac_id, istasyon_adi, oturum_tarihi, baslangic_seviyesi, hedef_seviye, batarya_kapasitesi, sarj_gucu, birim_fiyat)
         self.gunes_enerjisi_orani = gunes_enerjisi_orani
 
+
     @property
     def gunes_enerjisi_orani(self):
         return self._gunes_enerjisi_orani
+
 
     @gunes_enerjisi_orani.setter
     def gunes_enerjisi_orani(self, deger):
@@ -74,54 +81,69 @@ class GunesEnerjiliSarjOturumu(SarjOturumuTemel):
             raise ValueError("Güneş enerjisi oranı 0-100 arasında olmalı.")
         self._gunes_enerjisi_orani = deger
 
+
     def sure_hesapla(self):
         enerji = self.enerji_ihtiyaci_hesapla()
         return enerji / self.sarj_gucu * 60
 
+
     def maliyet_hesapla(self):
         enerji = self.enerji_ihtiyaci_hesapla()
         sebeke_orani = 100 - self.gunes_enerjisi_orani
-        sebeke_enerjisi = self.yuzde_hesapla(enerji, sebeke_orani)
+        sebeke_enerjisi = enerji * (sebeke_orani / 100)
         return self.maliyet_hesapla_genel(sebeke_enerjisi, self.birim_fiyat)
 
 
+# Sarj oturumlarinin yasam dongusunu ve raporlarini yoneten servis sinifidir.
 class SarjOturumuServisi:
+
 
     def __init__(self, repository):
         self.repository = repository
 
+
     def oturum_planla(self, oturum):
         self.repository.oturum_ekle(oturum)
+        return oturum
+
 
     def oturum_baslat(self, oturum_id):
         oturum = self.repository.oturum_bul(oturum_id)
         oturum.oturumu_baslat()
 
+
     def oturum_tamamla(self, oturum_id):
         oturum = self.repository.oturum_bul(oturum_id)
         oturum.oturumu_tamamla()
+
 
     def oturum_iptal_et(self, oturum_id):
         oturum = self.repository.oturum_bul(oturum_id)
         oturum.oturumu_iptal_et()
 
+
     def sure_hesapla(self, oturum_id):
         oturum = self.repository.oturum_bul(oturum_id)
         return oturum.sure_hesapla()
+
 
     def maliyet_hesapla(self, oturum_id):
         oturum = self.repository.oturum_bul(oturum_id)
         return oturum.maliyet_hesapla()
 
+
     def arac_gecmisini_getir(self, arac_id):
         return self.repository.araca_gore_listele(arac_id)
+
 
     def oturum_bilgisi_getir(self, oturum_id):
         oturum = self.repository.oturum_bul(oturum_id)
         return oturum.oturum_ozeti_getir()
 
+
     def oturum_var_mi(self, oturum_id):
         return self.repository.oturum_var_mi(oturum_id)
+
 
     def sure_metni(self, oturum_id):
         dakika = self.sure_hesapla(oturum_id)
@@ -131,8 +153,10 @@ class SarjOturumuServisi:
             return str(kalan_dakika) + " dakika"
         return str(saat) + " saat " + str(kalan_dakika) + " dakika"
 
+
     def durum_ozeti(self):
         return self.repository.durum_istatistikleri()
+
 
     def toplam_gelir(self):
         toplam = 0
@@ -142,8 +166,10 @@ class SarjOturumuServisi:
                 toplam += oturum.maliyet_hesapla()
         return toplam
 
+
     def arac_toplam_maliyet(self, arac_id):
         return self.repository.araca_gore_toplam_maliyet(arac_id)
+
 
     def arac_toplam_enerji(self, arac_id):
         return self.repository.araca_gore_toplam_enerji(arac_id)
