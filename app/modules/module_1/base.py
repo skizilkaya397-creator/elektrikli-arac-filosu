@@ -1,9 +1,12 @@
 from abc import ABC, abstractmethod
 
+
+# Elektrikli arac siniflari icin soyut temel siniftir.
 class AracTemel(ABC):
     olusturulan_arac_sayisi = 0
 
-    def __init__(self,arac_id,plaka,model,batarya_kapasitesi,batarya_seviyesi,arac_durumu,km_basina_tuketim):
+
+    def __init__(self, arac_id, plaka, model, batarya_kapasitesi, batarya_seviyesi, arac_durumu, km_basina_tuketim):
         self.arac_id = arac_id
         self.plaka = plaka
         self.model = model
@@ -13,37 +16,46 @@ class AracTemel(ABC):
         self.km_basina_tuketim = km_basina_tuketim
         AracTemel.arac_sayisini_artir()
 
+    
     @classmethod
     def arac_sayisini_artir(cls):
-        AracTemel.olusturulan_arac_sayisi += 1
+        cls.olusturulan_arac_sayisi += 1
 
+    
     @classmethod
     def arac_sayisini_getir(cls):
-        return AracTemel.olusturulan_arac_sayisi
+        return cls.olusturulan_arac_sayisi
 
+    
     @staticmethod
     def durumlar_listesi():
-        return ("kullanilabilir","seferde","sarjda","bakimda")
+        return ("kullanilabilir", "seferde", "sarjda", "bakimda")
 
+    
     @staticmethod
     def durum_gecerli_mi(durum):
         return durum in AracTemel.durumlar_listesi()
 
+    
     @property
     def arac_id(self):
         return self._arac_id
 
+    
     @arac_id.setter
     def arac_id(self, yeni_id):
-        if isinstance(yeni_id, bool) or not isinstance(yeni_id, int):
-            raise TypeError("Araç ID tam sayı olmalıdır.")
-        if yeni_id <= 0:
-            raise ValueError("Araç ID sıfırdan büyük olmalıdır.")
+        if not isinstance(yeni_id, str):
+            raise TypeError("Araç ID metin türünde olmalıdır.")
+        yeni_id = yeni_id.strip()
+        if not yeni_id:
+            raise ValueError("Araç ID boş bırakılamaz.")
         self._arac_id = yeni_id
 
+    
     @property
     def plaka(self):
         return self._plaka
+
 
     @plaka.setter
     def plaka(self, yeni_plaka):
@@ -54,9 +66,11 @@ class AracTemel(ABC):
             raise ValueError("Plaka boş bırakılamaz.")
         self._plaka = yeni_plaka
 
+
     @property
     def model(self):
         return self._model
+
 
     @model.setter
     def model(self, yeni_model):
@@ -67,9 +81,11 @@ class AracTemel(ABC):
             raise ValueError("Model boş bırakılamaz.")
         self._model = yeni_model
 
+
     @property
     def batarya_kapasitesi(self):
         return self._batarya_kapasitesi
+
 
     @batarya_kapasitesi.setter
     def batarya_kapasitesi(self, yeni_kapasite):
@@ -79,9 +95,11 @@ class AracTemel(ABC):
             raise ValueError("Batarya kapasitesi sıfırdan büyük olmalıdır.")
         self._batarya_kapasitesi = yeni_kapasite
 
+
     @property
     def batarya_seviyesi(self):
         return self._batarya_seviyesi
+
 
     @batarya_seviyesi.setter
     def batarya_seviyesi(self, yeni_seviye):
@@ -91,9 +109,11 @@ class AracTemel(ABC):
             raise ValueError("Batarya seviyesi 0 ile 100 arasında olmalıdır.")
         self._batarya_seviyesi = yeni_seviye
 
+
     @property
     def arac_durumu(self):
         return self._arac_durumu
+
 
     @arac_durumu.setter
     def arac_durumu(self, yeni_durum):
@@ -103,9 +123,11 @@ class AracTemel(ABC):
             raise ValueError("Geçersiz araç durumu.")
         self._arac_durumu = yeni_durum
 
+
     @property
     def km_basina_tuketim(self):
         return self._km_basina_tuketim
+
 
     @km_basina_tuketim.setter
     def km_basina_tuketim(self, yeni_tuketim):
@@ -115,6 +137,7 @@ class AracTemel(ABC):
             raise ValueError("Kilometre başına tüketim sıfırdan büyük olmalıdır.")
         self._km_basina_tuketim = yeni_tuketim
 
+
     def batarya_tuketilen(self, mesafe):
         if isinstance(mesafe, bool) or not isinstance(mesafe, (int, float)):
             raise TypeError("Mesafe sayısal olmalıdır.")
@@ -122,8 +145,10 @@ class AracTemel(ABC):
             raise ValueError("Mesafe negatif olamaz.")
         return mesafe * self.km_basina_tuketim
 
+
     def mevcut_enerji(self):
         return self.batarya_kapasitesi * self.batarya_seviyesi / 100
+
 
     def kalan_batarya_seviyesi(self, mesafe):
         tuketilen_enerji = self.batarya_tuketilen(mesafe)
@@ -132,27 +157,44 @@ class AracTemel(ABC):
             return 0
         return kalan_enerji / self.batarya_kapasitesi * 100
 
+
+    def enerji_tuket(self, tuketilen_kwh):
+        if isinstance(tuketilen_kwh, bool) or not isinstance(tuketilen_kwh, (int, float)):
+            raise TypeError("Tüketilen enerji sayısal olmalıdır.")
+        if tuketilen_kwh < 0:
+            raise ValueError("Tüketilen enerji negatif olamaz.")
+        kalan_enerji = self.mevcut_enerji() - tuketilen_kwh
+        if kalan_enerji < 0:
+            kalan_enerji = 0
+        self.batarya_seviyesi = round((kalan_enerji / self.batarya_kapasitesi) * 100, 2)
+        return self.batarya_seviyesi
+
+
     @abstractmethod
     def arac_bilgisi(self):
         pass
+
 
     @abstractmethod
     def arac_turu(self):
         pass
 
+
     @abstractmethod
     def menzil_hesapla(self):
         pass
+
 
     def __eq__(self, diger):
         if not isinstance(diger, AracTemel):
             return NotImplemented
         return self.arac_id == diger.arac_id
 
+
     def __repr__(self):
         return (
             f"{self.__class__.__name__}("
-            f"arac_id={self.arac_id}, "
+            f"arac_id='{self.arac_id}', "
             f"plaka='{self.plaka}', "
             f"model='{self.model}')"
         )
@@ -168,8 +210,10 @@ class AracTemel(ABC):
             return "Dusuk"
         return "Bos"
 
+
     def batarya_dolumu_gerekli_mi(self, sinir=20):
         return self.batarya_seviyesi <= sinir
+
 
     def enerji_ihtiyaci(self, hedef_seviye=100):
         if hedef_seviye <= self.batarya_seviyesi:
@@ -177,16 +221,20 @@ class AracTemel(ABC):
         fark = hedef_seviye - self.batarya_seviyesi
         return self.batarya_kapasitesi * fark / 100
 
+
     def hedef_menzil_icin_batarya(self, mesafe):
         gereken_enerji = self.batarya_tuketilen(mesafe)
         gereken_seviye = gereken_enerji / self.batarya_kapasitesi * 100
         return gereken_seviye
 
+
     def menzil_yeterli_mi(self, mesafe):
         return self.menzil_hesapla() >= mesafe
 
+
     def arac_kullanima_hazir_mi(self):
         return self.arac_durumu == "kullanilabilir" and self.batarya_seviyesi > 0
+
 
     def arac_batarya_bilgisi(self):
         return {
@@ -197,9 +245,11 @@ class AracTemel(ABC):
             "doluluk_durumu": self.batarya_doluluk_durumu()
         }
 
+
     def __lt__(self, diger):
         if not isinstance(diger, AracTemel):
             return NotImplemented
         return self.menzil_hesapla() < diger.menzil_hesapla()
+
 
       
