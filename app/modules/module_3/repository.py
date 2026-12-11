@@ -1,8 +1,22 @@
-from .base import GECERLI_DURUMLAR, SeferHatasi, SeferTemeli
+from .base import GECERLI_DURUMLAR, SeferHatasi, SeferTemeli, _metin_dogrula, _sayi_dogrula
+
 
 class SeferDeposu:
     def __init__(self):
         self._seferler = []
+
+    def _durum_dogrula(self, durum):
+        if not isinstance(durum, str) or durum not in GECERLI_DURUMLAR:
+            raise SeferHatasi("Gecersiz durum degeri: " + str(durum))
+        return durum
+
+    def _metne_gore_filtrele(self, deger, alan_adi, eslesme_fonksiyonu):
+        temiz_deger = _metin_dogrula(deger, alan_adi)
+        bulunanlar = []
+        for sefer in self._seferler:
+            if eslesme_fonksiyonu(sefer, temiz_deger):
+                bulunanlar.append(sefer)
+        return bulunanlar
 
     def tumunu_getir(self):
         return list(self._seferler)
@@ -36,43 +50,33 @@ class SeferDeposu:
         return True
 
     def araca_gore_getir(self, arac_id):
-        if not isinstance(arac_id, str) or arac_id.strip() == "":
-            raise SeferHatasi("arac_id bos olmayan metin olmalidir.")
-        aranan_arac = arac_id.strip()
-        bulunanlar = []
-        for sefer in self._seferler:
-            if sefer.arac_id == aranan_arac:
-                bulunanlar.append(sefer)
-        return bulunanlar
+        return self._metne_gore_filtrele(
+            arac_id,
+            "arac_id",
+            lambda sefer, aranan: sefer.arac_id == aranan,
+        )
 
     def surucuye_gore_getir(self, surucu_adi):
-        if not isinstance(surucu_adi, str) or surucu_adi.strip() == "":
-            raise SeferHatasi("surucu_adi bos olmayan metin olmalidir.")
-        aranan_surucu = surucu_adi.strip().lower()
-        bulunanlar = []
-        for sefer in self._seferler:
-            if sefer.surucu_adi.lower() == aranan_surucu:
-                bulunanlar.append(sefer)
-        return bulunanlar
+        return self._metne_gore_filtrele(
+            surucu_adi,
+            "surucu_adi",
+            lambda sefer, aranan: sefer.surucu_adi.lower() == aranan.lower(),
+        )
 
     def duruma_gore_getir(self, durum):
-        if not isinstance(durum, str) or durum not in GECERLI_DURUMLAR:
-            raise SeferHatasi("Gecersiz durum degeri: " + str(durum))
+        gecerli_durum = self._durum_dogrula(durum)
         bulunanlar = []
         for sefer in self._seferler:
-            if sefer.durum == durum:
+            if sefer.durum == gecerli_durum:
                 bulunanlar.append(sefer)
         return bulunanlar
 
     def tarihe_gore_getir(self, sefer_tarihi):
-        if not isinstance(sefer_tarihi, str) or sefer_tarihi.strip() == "":
-            raise SeferHatasi("sefer_tarihi bos olmayan metin olmalidir.")
-        aranan_tarih = sefer_tarihi.strip()
-        bulunanlar = []
-        for sefer in self._seferler:
-            if sefer.sefer_tarihi == aranan_tarih:
-                bulunanlar.append(sefer)
-        return bulunanlar
+        return self._metne_gore_filtrele(
+            sefer_tarihi,
+            "sefer_tarihi",
+            lambda sefer, aranan: str(sefer.sefer_tarihi) == aranan,
+        )
 
     def durum_ozeti(self):
         ozet = {}
@@ -86,29 +90,24 @@ class SeferDeposu:
         self._seferler.clear()
 
     def mesafe_araligina_gore_getir(self, min_km, max_km):
-        if isinstance(min_km, bool) or isinstance(max_km, bool):
-            raise SeferHatasi("Mesafe sinirlari mantiksal deger olamaz.")
-        if not isinstance(min_km, (int, float)) or not isinstance(max_km, (int, float)):
-            raise SeferHatasi("Mesafe sinirlari sayisal olmalidir.")
-        if min_km < 0 or max_km < 0:
-            raise SeferHatasi("Mesafe sinirlari negatif olamaz.")
-        if min_km > max_km:
+        alt_sinir = _sayi_dogrula(min_km, "min_km", min_deger=0, dahil_mi=True)
+        ust_sinir = _sayi_dogrula(max_km, "max_km", min_deger=0, dahil_mi=True)
+        if alt_sinir > ust_sinir:
             raise SeferHatasi("min_km degeri max_km degerinden buyuk olamaz.")
 
         bulunanlar = []
         for sefer in self._seferler:
-            if min_km <= sefer.mesafe_km <= max_km:
+            if alt_sinir <= sefer.mesafe_km <= ust_sinir:
                 bulunanlar.append(sefer)
         return bulunanlar
 
     def arac_ve_duruma_gore_getir(self, arac_id, durum):
-        if not isinstance(durum, str) or durum not in GECERLI_DURUMLAR:
-            raise SeferHatasi("Gecersiz durum degeri: " + str(durum))
+        gecerli_durum = self._durum_dogrula(durum)
         arac_seferleri = self.araca_gore_getir(arac_id)
 
         sonuc = []
         for sefer in arac_seferleri:
-            if sefer.durum == durum:
+            if sefer.durum == gecerli_durum:
                 sonuc.append(sefer)
         return sonuc
 

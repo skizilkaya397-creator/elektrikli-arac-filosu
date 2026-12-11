@@ -1,4 +1,14 @@
-from .base import SeferHatasi, SeferTemeli
+from .base import SeferHatasi, SeferTemeli, _metin_dogrula, _sayi_dogrula
+
+
+def _pozitif_ek_deger_dogrula(deger, alan_adi, sadece_tam_sayi=False):
+    return _sayi_dogrula(
+        deger,
+        alan_adi,
+        sadece_tam_sayi=sadece_tam_sayi,
+        min_deger=0,
+        dahil_mi=False,
+    )
 
 
 class TeslimatSeferi(SeferTemeli):
@@ -23,13 +33,9 @@ class TeslimatSeferi(SeferTemeli):
 
     @paket_agirligi_kg.setter
     def paket_agirligi_kg(self, deger):
-        if isinstance(deger, bool):
-            raise SeferHatasi("paket_agirligi_kg mantiksal deger olamaz.")
-        if not isinstance(deger, (int, float)):
-            raise SeferHatasi("paket_agirligi_kg sayisal olmalidir.")
-        if deger <= 0:
-            raise SeferHatasi("paket_agirligi_kg sifirdan buyuk olmalidir.")
-        self._paket_agirligi_kg = deger
+        self._paket_agirligi_kg = _sayi_dogrula(
+            deger, "paket_agirligi_kg", min_deger=0, dahil_mi=False
+        )
 
     @property
     def durak_sayisi(self):
@@ -37,13 +43,9 @@ class TeslimatSeferi(SeferTemeli):
 
     @durak_sayisi.setter
     def durak_sayisi(self, deger):
-        if isinstance(deger, bool):
-            raise SeferHatasi("durak_sayisi mantiksal deger olamaz.")
-        if not isinstance(deger, int):
-            raise SeferHatasi("durak_sayisi tam sayi olmalidir.")
-        if deger < 1:
-            raise SeferHatasi("durak_sayisi en az 1 olmalidir.")
-        self._durak_sayisi = deger
+        self._durak_sayisi = _sayi_dogrula(
+            deger, "durak_sayisi", sadece_tam_sayi=True, min_deger=1, dahil_mi=True
+        )
 
     def batarya_tuketimi_hesapla(self):
         temel_tuketim = self.mesafe_km * 0.22
@@ -59,10 +61,8 @@ class TeslimatSeferi(SeferTemeli):
         return round(toplam_sure, 1)
 
     def durak_ekle(self, adet=1):
-        if isinstance(adet, bool) or not isinstance(adet, int) or adet <= 0:
-            raise SeferHatasi("eklenecek durak sayisi pozitif tam sayi olmalidir.")
-        yeni_sayi = self.durak_sayisi + adet
-        self.durak_sayisi = yeni_sayi
+        ek_adet = _pozitif_ek_deger_dogrula(adet, "eklenecek durak sayisi", sadece_tam_sayi=True)
+        self.durak_sayisi = self.durak_sayisi + ek_adet
         return self.durak_sayisi
 
 
@@ -88,13 +88,9 @@ class YolcuSeferi(SeferTemeli):
 
     @yolcu_sayisi.setter
     def yolcu_sayisi(self, deger):
-        if isinstance(deger, bool):
-            raise SeferHatasi("yolcu_sayisi mantiksal deger olamaz.")
-        if not isinstance(deger, int):
-            raise SeferHatasi("yolcu_sayisi tam sayi olmalidir.")
-        if deger <= 0:
-            raise SeferHatasi("yolcu_sayisi sifirdan buyuk olmalidir.")
-        self._yolcu_sayisi = deger
+        self._yolcu_sayisi = _sayi_dogrula(
+            deger, "yolcu_sayisi", sadece_tam_sayi=True, min_deger=0, dahil_mi=False
+        )
 
     @property
     def klima_acik(self):
@@ -122,10 +118,8 @@ class YolcuSeferi(SeferTemeli):
         return round(toplam_sure, 1)
 
     def yolcu_ekle(self, ek_yolcu=1):
-        if isinstance(ek_yolcu, bool) or not isinstance(ek_yolcu, int) or ek_yolcu <= 0:
-            raise SeferHatasi("ek_yolcu pozitif tam sayi olmalidir.")
-        yeni_yolcu = self.yolcu_sayisi + ek_yolcu
-        self.yolcu_sayisi = yeni_yolcu
+        ek_sayi = _pozitif_ek_deger_dogrula(ek_yolcu, "ek_yolcu", sadece_tam_sayi=True)
+        self.yolcu_sayisi = self.yolcu_sayisi + ek_sayi
         return self.yolcu_sayisi
 
 
@@ -151,12 +145,7 @@ class HizmetSeferi(SeferTemeli):
 
     @hizmet_turu.setter
     def hizmet_turu(self, deger):
-        if not isinstance(deger, str):
-            raise SeferHatasi("hizmet_turu metin olmalidir.")
-        temiz_tur = deger.strip()
-        if temiz_tur == "":
-            raise SeferHatasi("hizmet_turu bos olamaz.")
-        self._hizmet_turu = temiz_tur
+        self._hizmet_turu = _metin_dogrula(deger, "hizmet_turu")
 
     @property
     def saha_suresi_dakika(self):
@@ -164,13 +153,9 @@ class HizmetSeferi(SeferTemeli):
 
     @saha_suresi_dakika.setter
     def saha_suresi_dakika(self, deger):
-        if isinstance(deger, bool):
-            raise SeferHatasi("saha_suresi_dakika mantiksal deger olamaz.")
-        if not isinstance(deger, (int, float)):
-            raise SeferHatasi("saha_suresi_dakika sayisal olmalidir.")
-        if deger <= 0:
-            raise SeferHatasi("saha_suresi_dakika sifirdan buyuk olmalidir.")
-        self._saha_suresi_dakika = deger
+        self._saha_suresi_dakika = _sayi_dogrula(
+            deger, "saha_suresi_dakika", min_deger=0, dahil_mi=False
+        )
 
     def batarya_tuketimi_hesapla(self):
         temel_tuketim = self.mesafe_km * 0.19
@@ -184,11 +169,11 @@ class HizmetSeferi(SeferTemeli):
         return round(toplam_sure, 1)
 
     def saha_suresi_artir(self, ek_dakika):
-        if isinstance(ek_dakika, bool) or not isinstance(ek_dakika, (int, float)) or ek_dakika <= 0:
-            raise SeferHatasi("ek_dakika sifirdan buyuk sayi olmalidir.")
-        yeni_sure = self.saha_suresi_dakika + ek_dakika
-        self.saha_suresi_dakika = yeni_sure
+        ek_sure = _pozitif_ek_deger_dogrula(ek_dakika, "ek_dakika", sadece_tam_sayi=False)
+        self.saha_suresi_dakika = self.saha_suresi_dakika + ek_sure
         return self.saha_suresi_dakika
+
+
 class SeferServisi:
     def __init__(self, depo):
         if depo is None or not hasattr(depo, "ekle") or not hasattr(depo, "tumunu_getir"):
@@ -202,8 +187,7 @@ class SeferServisi:
     def sefer_olustur(self, sefer):
         if not isinstance(sefer, SeferTemeli):
             raise SeferHatasi("Sadece SeferTemeli turevi sefer olusturulabilir.")
-        eklenen = self._depo.ekle(sefer)
-        return eklenen
+        return self._depo.ekle(sefer)
 
     def seferi_getir_veya_hata(self, sefer_id):
         sefer = self._depo.id_ile_bul(sefer_id)
@@ -258,23 +242,21 @@ class SeferServisi:
     def toplam_tahmini_sure(self):
         return self.liste_toplam_sure(self._depo.tumunu_getir())
 
-    def arac_performans_ozeti(self, arac_id):
-        seferler = self._depo.araca_gore_getir(arac_id)
+    def _performans_ozeti_olustur(self, anahtar_adi, anahtar_degeri, seferler):
         return {
-            "arac_id": arac_id,
+            anahtar_adi: anahtar_degeri,
             "sefer_sayisi": len(seferler),
             "toplam_batarya_kwh": self.liste_toplam_batarya(seferler),
             "toplam_sure_dakika": self.liste_toplam_sure(seferler),
         }
 
+    def arac_performans_ozeti(self, arac_id):
+        seferler = self._depo.araca_gore_getir(arac_id)
+        return self._performans_ozeti_olustur("arac_id", arac_id, seferler)
+
     def surucu_performans_ozeti(self, surucu_adi):
         seferler = self._depo.surucuye_gore_getir(surucu_adi)
-        return {
-            "surucu_adi": surucu_adi,
-            "sefer_sayisi": len(seferler),
-            "toplam_batarya_kwh": self.liste_toplam_batarya(seferler),
-            "toplam_sure_dakika": self.liste_toplam_sure(seferler),
-        }
+        return self._performans_ozeti_olustur("surucu_adi", surucu_adi, seferler)
 
     def ture_gore_grupla(self):
         gruplar = {

@@ -29,6 +29,7 @@ def hatali_senaryolari_calistir(depo, teslimat):
     except SeferHatasi as hata:
         print("Beklenen gecersiz gecis hatasi yakalandi:", hata)
 
+
 def demo_calistir():
     depo = SeferDeposu()
 

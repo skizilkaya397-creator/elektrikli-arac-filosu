@@ -1,4 +1,6 @@
+import math
 from abc import ABC, abstractmethod
+
 
 class SeferHatasi(Exception):
     pass
@@ -12,6 +14,33 @@ IZINLI_GECISLER = {
     "tamamlandi": set(),
     "iptal_edildi": set(),
 }
+
+
+def _metin_dogrula(deger, alan_adi):
+    if not isinstance(deger, str):
+        raise SeferHatasi(f"{alan_adi} metin olmalidir.")
+    temiz_deger = deger.strip()
+    if temiz_deger == "":
+        raise SeferHatasi(f"{alan_adi} bos olamaz.")
+    return temiz_deger
+
+
+def _sayi_dogrula(deger, alan_adi, sadece_tam_sayi=False, min_deger=None, dahil_mi=False):
+    if isinstance(deger, bool):
+        raise SeferHatasi(f"{alan_adi} mantiksal deger olamaz.")
+    beklenen_tipler = int if sadece_tam_sayi else (int, float)
+    if not isinstance(deger, beklenen_tipler):
+        tip_metni = "tam sayi" if sadece_tam_sayi else "sayisal"
+        raise SeferHatasi(f"{alan_adi} {tip_metni} olmalidir.")
+    if isinstance(deger, float) and not math.isfinite(deger):
+        raise SeferHatasi(f"{alan_adi} sonlu bir sayi olmalidir.")
+    if min_deger is not None:
+        gecersiz = (deger < min_deger) if dahil_mi else (deger <= min_deger)
+        if gecersiz:
+            if dahil_mi:
+                raise SeferHatasi(f"{alan_adi} en az {min_deger} olmalidir.")
+            raise SeferHatasi(f"{alan_adi} {min_deger} degerinden buyuk olmalidir.")
+    return deger
 
 
 class SeferTemeli(ABC):
@@ -29,12 +58,7 @@ class SeferTemeli(ABC):
 
     @sefer_id.setter
     def sefer_id(self, deger):
-        if not isinstance(deger, str):
-            raise SeferHatasi("sefer_id metin olmalidir.")
-        temiz_deger = deger.strip()
-        if temiz_deger == "":
-            raise SeferHatasi("sefer_id bos olamaz.")
-        self._sefer_id = temiz_deger
+        self._sefer_id = _metin_dogrula(deger, "sefer_id")
 
     @property
     def arac_id(self):
@@ -42,24 +66,15 @@ class SeferTemeli(ABC):
 
     @arac_id.setter
     def arac_id(self, deger):
-        if not isinstance(deger, str):
-            raise SeferHatasi("arac_id metin olmalidir.")
-        temiz_deger = deger.strip()
-        if temiz_deger == "":
-            raise SeferHatasi("arac_id bos olamaz.")
-        self._arac_id = temiz_deger
+        self._arac_id = _metin_dogrula(deger, "arac_id")
+
     @property
     def surucu_adi(self):
         return self._surucu_adi
 
     @surucu_adi.setter
     def surucu_adi(self, deger):
-        if not isinstance(deger, str):
-            raise SeferHatasi("surucu_adi metin olmalidir.")
-        temiz_deger = deger.strip()
-        if temiz_deger == "":
-            raise SeferHatasi("surucu_adi bos olamaz.")
-        self._surucu_adi = temiz_deger
+        self._surucu_adi = _metin_dogrula(deger, "surucu_adi")
 
     @property
     def mesafe_km(self):
@@ -67,13 +82,7 @@ class SeferTemeli(ABC):
 
     @mesafe_km.setter
     def mesafe_km(self, deger):
-        if isinstance(deger, bool):
-            raise SeferHatasi("mesafe_km mantiksal deger olamaz.")
-        if not isinstance(deger, (int, float)):
-            raise SeferHatasi("mesafe_km sayisal olmalidir.")
-        if deger <= 0:
-            raise SeferHatasi("mesafe_km sifirdan buyuk olmalidir.")
-        self._mesafe_km = deger
+        self._mesafe_km = _sayi_dogrula(deger, "mesafe_km", min_deger=0, dahil_mi=False)
 
     @property
     def sefer_tarihi(self):
