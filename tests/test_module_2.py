@@ -232,6 +232,268 @@ except Exception:
     print("Test başarısız")
     basarisiz_test+=1
 
+
+try:
+    hizli_oturum = HizliSarjOturumu("OT008","AR008","Merkez İstasyon",datetime.now(),30,80,80,100,3.5,20)
+    hesaplanan_maliyet = hizli_oturum.maliyet_hesapla()
+    if hesaplanan_maliyet == 160:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+try:
+    gunes_oturumu = GunesEnerjiliSarjOturumu("OT009","AR009","Güneş İstasyonu",datetime.now(),10,90,70,22,3.5,60)
+    hesaplanan_maliyet = gunes_oturumu.maliyet_hesapla()
+    if round(hesaplanan_maliyet ,2) == 78.4:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+try:
+    hizli_oturum = HizliSarjOturumu("OT010","AR010","Merkez İstasyon",datetime.now(),30,80,80,100,3.5,20)
+    hizli_oturum.ek_hizmet = -10
+    print("Test başarısız")
+    basarisiz_test += 1
+except ValueError:
+    print("Test başarılı")
+    basarili_test += 1
+try:
+    gunes_oturum = GunesEnerjiliSarjOturumu("OT011","AR011","Güneş İstasyonu",datetime.now(),10,90,70,22,3.5,60)
+    gunes_oturum.gunes_enerjisi_orani = 120
+    print("Test başarısız")
+    basarisiz_test += 1
+except ValueError:
+    print("Test başarılı")
+    basarili_test += 1
+try:
+    yavas_oturum = YavasSarjOturumu("OT012","AR012","Hitit İstasyonu",datetime.now(),20,80,60,11,3.5,True)
+    yavas_oturum.gece_tarifesi = "evet"
+    print("Test başarısız")
+    basarisiz_test += 1
+except ValueError:
+    print("Test başarılı")
+    basarili_test += 1
+try:
+    if SarjOturumuTemel.durum_gecerli_mi("planlandi"):
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+try:
+    if not SarjOturumuTemel.durum_gecerli_mi("ucuyor"):
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+try:
+    durumlar = SarjOturumuTemel.gecerli_durumlari_getir()
+    if "tamamlandi" in durumlar and "iptal_edildi" in durumlar:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+try:
+    repository = SarjOturumuRepository()
+    repository.oturum_ekle(oturum)
+    repository.oturum_ekle(oturum)
+    print("Test başarısız")
+    basarisiz_test += 1
+except ValueError:
+    print("Test başarılı")
+    basarili_test += 1
+try:
+    repository = SarjOturumuRepository()
+    repository.oturum_ekle(oturum)
+    if repository.oturum_sayisi() == 1:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+try:
+    repository = SarjOturumuRepository()
+    repository.oturum_ekle(oturum)
+    if len(repository.tum_oturumlari_listele()) == 1:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+try:
+    repository = SarjOturumuRepository()
+    repository.oturum_ekle(oturum)
+    if repository.oturum_var_mi("OT001"):
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+try:
+    repository = SarjOturumuRepository()
+    repository.oturum_ekle(oturum)
+    repository.oturum_sil("OT001")
+    if repository.oturum_sayisi() == 0:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+
+try:
+    analiz_repository = SarjOturumuRepository()
+
+    analiz_oturum1 = YavasSarjOturumu(
+        "AN001", "AR001", "Hitit İstasyonu",
+        datetime(2026, 12, 6, 14, 0), 20, 80, 60, 11, 3.5, True
+    )
+
+    analiz_oturum2 = HizliSarjOturumu(
+        "AN002", "AR002", "Merkez İstasyon",
+        datetime(2026, 12, 7, 15, 0), 30, 80, 80, 100, 3.5, 20
+    )
+
+    analiz_oturum3 = GunesEnerjiliSarjOturumu(
+        "AN003", "AR001", "Güneş İstasyonu",
+        datetime(2026, 12, 8, 16, 0), 10, 90, 70, 22, 3.5, 60
+    )
+
+    analiz_repository.oturum_ekle(analiz_oturum1)
+    analiz_repository.oturum_ekle(analiz_oturum2)
+    analiz_repository.oturum_ekle(analiz_oturum3)
+
+    analiz_oturum1.oturumu_baslat()
+    analiz_oturum1.oturumu_tamamla()
+
+    analiz_oturum2.oturumu_iptal_et()
+
+    analiz_oturum3.oturumu_baslat()
+    analiz_oturum3.oturumu_tamamla()
+
+    print("Test verileri hazırlandı")
+    basarili_test += 1
+except Exception:
+    print("Test verileri hazırlanamadı")
+    basarisiz_test += 1
+
+try:
+    analiz_repository.tum_oturumlari_sil()
+    if analiz_repository.oturum_sayisi() == 0:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+
+try:
+    analiz_repository.oturum_ekle(analiz_oturum1)
+    analiz_repository.oturum_ekle(analiz_oturum2)
+    analiz_repository.oturum_ekle(analiz_oturum3)
+
+    if len(analiz_repository.istasyona_gore_listele("Hitit İstasyonu")) == 1:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+
+try:
+    if len(analiz_repository.tarihe_gore_listele(datetime(2026, 12, 6))) == 1:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+
+try:
+    bulunanlar = analiz_repository.tarih_araligina_gore_listele(
+        datetime(2026, 12, 6),
+        datetime(2026, 12, 7, 23, 59)
+    )
+
+    if len(bulunanlar) == 2:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+
+try:
+    analiz_repository.tarih_araligina_gore_listele(
+        datetime(2026, 12, 9),
+        datetime(2026, 12, 6)
+    )
+    print("Test başarısız")
+    basarisiz_test += 1
+except ValueError:
+    print("Test başarılı")
+    basarili_test += 1
+
+try:
+    if round(analiz_repository.toplam_maliyet_hesapla(), 2) == 351.8:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+
+try:
+    if round(analiz_repository.araca_gore_toplam_maliyet("AR001"), 2) == 191.8:
+        print("Test başarılı")
+        basarili_test += 1
+    else:
+        print("Test başarısız")
+        basarisiz_test += 1
+except Exception:
+    print("Test başarısız")
+    basarisiz_test += 1
+
 print("-----------Test Raporu----------")
 print("Başarılı test:", basarili_test)
 print("Başarısız test:", basarisiz_test)
