@@ -88,6 +88,15 @@ def demo_calistir():
     print("Aktif sefer sayisi:", len(aktif_seferler))
     print("Durum ozeti:", depo.durum_ozeti())
 
+    print("\n--- Sinif ve Statik Metotlar ---")
+    veri = {"sefer_id": "SFR-104", "arac_id": "ARC-01", "surucu_adi": "Ali Can", "mesafe_km": 12.0,
+            "sefer_tarihi": "2026-12-08", "yolcu_sayisi": 4}
+    yeni_sefer = YolcuSeferi.sozlukten_olustur(veri)
+    yeni_depo = SeferDeposu.seferlerle_olustur([teslimat, yeni_sefer])
+    print("Yeni depodaki sefer sayisi:", yeni_depo.sefer_sayisi())
+    print("'aktif' gecerli bir durum mu:", YolcuSeferi.durum_gecerli_mi("aktif"))
+    print("Teslimat suresi (saat):", YolcuSeferi.dakikayi_saate_cevir(teslimat.tahmini_sure_dakika()))
+
     hatali_senaryolari_calistir(depo, teslimat)
 
 

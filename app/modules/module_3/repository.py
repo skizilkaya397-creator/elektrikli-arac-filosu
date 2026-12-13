@@ -6,6 +6,13 @@ class SeferDeposu:
     def __init__(self):
         self._seferler = []
 
+    @classmethod
+    def seferlerle_olustur(cls, seferler):
+        depo = cls()
+        for sefer in seferler:
+            depo.ekle(sefer)
+        return depo
+
     def _durum_dogrula(self, durum):
         if not isinstance(durum, str) or durum not in GECERLI_DURUMLAR:
             raise SeferHatasi("Gecersiz durum degeri: " + str(durum))

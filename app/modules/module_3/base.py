@@ -52,6 +52,18 @@ class SeferTemeli(ABC):
         self.mesafe_km = mesafe_km
         self.sefer_tarihi = sefer_tarihi
         self.durum = durum
+    
+    @staticmethod
+    def durum_gecerli_mi(durum):
+        return durum in GECERLI_DURUMLAR
+
+    @classmethod
+    def sozlukten_olustur(cls, veri):
+        return cls(**veri)
+
+    @staticmethod
+    def dakikayi_saate_cevir(dakika):
+        return round(dakika / 60, 2)
 
     @property
     def sefer_id(self):
